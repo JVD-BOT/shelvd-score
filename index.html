@@ -299,7 +299,7 @@
         <!-- STEP 0: Category -->
         <div class="form-step active" id="step-0">
           <h2 class="step-heading">What are you selling?</h2>
-          <p class="step-desc">We'll benchmark your score against real listings in your category.</p>
+          <p class="step-desc">Then four quick sections. Takes about two minutes.</p>
           <div class="step-error" id="error-0">Please select a category before continuing.</div>
           <div class="field">
             <label for="category">What category is your product in?</label>
@@ -317,6 +317,10 @@
               <option value="food">Food &amp; Grocery</option>
               <option value="other">Other</option>
             </select>
+          </div>
+          <div class="field">
+            <label for="productName">Product name (optional, shows on your score card)</label>
+            <input type="text" id="productName" maxlength="60" autocomplete="off" style="width:100%;background:var(--surface-2);border:1.5px solid var(--border);border-radius:var(--r-sm);color:var(--text);font-family:var(--font-ui);font-size:15px;padding:12px 14px;" />
           </div>
           <div class="form-nav">
             <span></span>
@@ -380,10 +384,10 @@
             <label for="titleLength">How long is your product title?</label>
             <select id="titleLength">
               <option value="">— Select —</option>
-              <option value="under80">Under 80 characters</option>
-              <option value="80to150">80–150 characters</option>
-              <option value="150to200">150–200 characters</option>
-              <option value="over200">Over 200 characters</option>
+              <option value="under40">Under 40 characters</option>
+              <option value="40to75">40 to 75 characters</option>
+              <option value="76to150">76 to 150 characters</option>
+              <option value="over150">Over 150 characters</option>
             </select>
           </div>
           <div class="field">
@@ -466,6 +470,7 @@
             <div class="toggle-group" data-field="categoryAttrs">
               <button class="toggle-btn" data-value="yes" onclick="selectToggle(this)">Yes</button>
               <button class="toggle-btn" data-value="no"  onclick="selectToggle(this)">No</button>
+              <button class="toggle-btn" data-value="unsure" onclick="selectToggle(this)">Unsure</button>
             </div>
           </div>
           <div class="form-nav">
@@ -489,20 +494,6 @@
           <div class="field">
             <label>Are all images at least 1000×1000 pixels?</label>
             <div class="toggle-group" data-field="imageRes">
-              <button class="toggle-btn" data-value="yes" onclick="selectToggle(this)">Yes</button>
-              <button class="toggle-btn" data-value="no"  onclick="selectToggle(this)">No</button>
-            </div>
-          </div>
-          <div class="field">
-            <label>Do you have A+ / Enhanced Brand Content?</label>
-            <div class="toggle-group" data-field="aplusTech">
-              <button class="toggle-btn" data-value="yes" onclick="selectToggle(this)">Yes</button>
-              <button class="toggle-btn" data-value="no"  onclick="selectToggle(this)">No</button>
-            </div>
-          </div>
-          <div class="field">
-            <label>Do you have a Brand Story module?</label>
-            <div class="toggle-group" data-field="brandStoryTech">
               <button class="toggle-btn" data-value="yes" onclick="selectToggle(this)">Yes</button>
               <button class="toggle-btn" data-value="no"  onclick="selectToggle(this)">No</button>
             </div>
@@ -549,26 +540,6 @@
         </div>
       </div>
 
-      <!-- 2. Benchmark -->
-      <div class="reveal-section" id="sectionBenchmark">
-        <div class="benchmark-card">
-          <div class="benchmark-header">Category Benchmark</div>
-          <div class="benchmark-avg-label" id="benchAvgLabel">—</div>
-          <div class="benchmark-bar-outer" style="padding-bottom: 26px;">
-            <div class="benchmark-track" id="benchTrack">
-              <div class="benchmark-pin avg-pin" id="benchPinAvg" style="background:#8A897F; left:0%;">
-                <div class="benchmark-pin-label" style="color:#8A897F;" id="benchPinAvgLabel">Avg</div>
-              </div>
-              <div class="benchmark-pin user-pin" id="benchPinUser" style="background:#4ADE80; left:0%;">
-                <div class="benchmark-pin-label" style="color:#4ADE80;" id="benchPinUserLabel">You</div>
-              </div>
-            </div>
-          </div>
-          <div class="benchmark-verdict" id="benchVerdict">—</div>
-          <div class="benchmark-context" id="benchContext">—</div>
-        </div>
-      </div>
-
       <!-- 3. Email gate -->
       <!-- 3. Wins — FREE tier, shown before gate -->
       <div class="reveal-section" id="sectionWins">
@@ -591,22 +562,9 @@
             <li>✓ Shelf-worthy badge (if you qualify)</li>
           </ul>
           <div class="pay-gate-price">$4.99 — one listing, full report</div>
-          <a class="btn btn-pay" href="https://buy.stripe.com/PLACEHOLDER" onclick="prepareStripeRedirect()" target="_blank" rel="noopener">Get my full report →</a>
+          <a class="btn btn-pay" href="#" data-stripe onclick="prepareStripeRedirect()">Get my full report →</a>
           <div class="pay-gate-stripe">Powered by Stripe. Secure payment.</div>
           <button class="skip-pay-link" onclick="unlockSkip()">Skip — just show me the basics</button>
-        </div>
-      </div>
-
-      <!-- 5. Email capture — lead gen for non-buyers -->
-      <div class="reveal-section" id="sectionEmailCapture">
-        <div class="email-capture-card">
-          <div class="email-capture-heading">Not ready to buy? Get a free summary by email.</div>
-          <div class="email-capture-row">
-            <input type="email" id="emailInput" placeholder="you@yourbrand.com" />
-            <button class="btn btn-primary" onclick="submitLeadEmail()">Send summary</button>
-          </div>
-          <div class="email-error" id="emailError">Please enter a valid email address.</div>
-          <div class="email-capture-confirm" id="emailCaptureConfirm">✓ Thanks! We'll send your summary shortly.</div>
         </div>
       </div>
 
@@ -638,7 +596,7 @@
         <div class="reveal-section" id="sectionFreeNotice">
           <div class="free-notice">
             <span class="free-notice-text">Recommendations and PDF report are in the full report.</span>
-            <a class="free-notice-link" href="https://buy.stripe.com/PLACEHOLDER" onclick="prepareStripeRedirect()" target="_blank" rel="noopener">Unlock for $4.99 →</a>
+            <a class="free-notice-link" href="#" data-stripe onclick="prepareStripeRedirect()">Unlock for $4.99 →</a>
           </div>
           <div class="free-actions">
             <button class="btn btn-outline" onclick="resetForm()">Score another listing</button>
@@ -659,19 +617,13 @@
         <div class="reveal-section hidden" id="sectionShelfBadge">
           <div class="shelf-badge-card">
             <div class="shelf-badge-heading">🏅 You earned the Shelf-worthy badge</div>
-            <div class="shelf-badge-sub">Your listing scored in the top tier. Here's your embeddable badge:</div>
+            <div class="shelf-badge-sub">Your listing scored 80 or more.</div>
             <div class="shelf-badge-preview">
               <img class="shelf-badge-preview-img" src="NEWLOGO.png" alt="Shelvd" />
               <div>
                 <div class="shelf-badge-preview-score" id="badgeScorePreview">—</div>
                 <div class="shelf-badge-preview-label">Shelvd Score</div>
               </div>
-            </div>
-            <br/>
-            <div class="embed-copy-row">
-              <div class="embed-code-display" id="embedCodeDisplay"></div>
-              <button class="btn btn-copy-embed" onclick="copyEmbedCode()">Copy embed code</button>
-              <span class="embed-copied" id="embedCopied">✓ Copied</span>
             </div>
           </div>
         </div>
@@ -694,7 +646,6 @@
   <!-- FOOTER -->
   <footer>
     <p class="footer-text">Shelvd — What great looks like, and why it works.</p>
-    <a class="footer-link" href="https://shelvd.beehiiv.com" target="_blank" rel="noopener">Subscribe to the weekly teardown →</a>
   </footer>
 
   <script>
@@ -707,21 +658,25 @@
     let lastResults = null;
     let paidAccess  = false;   // set true when returning from Stripe with ?paid=1
 
+    // Paste a real Stripe payment link here to switch the paywall on.
+    // While it is empty the full report is free and no payment button shows.
+    const STRIPE_LINK = '';
+
     /* ════════════════════════════════════════════════════════════════════════
-       CATEGORY BENCHMARKS
+       CATEGORIES
     ════════════════════════════════════════════════════════════════════════ */
-    const BENCHMARKS = {
-      supplements:  { label: 'Supplements & Vitamins',    avg: 62 },
-      beauty:       { label: 'Beauty & Skincare',         avg: 58 },
-      health:       { label: 'Health & Household',        avg: 49 },
-      kitchen:      { label: 'Kitchen & Home',            avg: 45 },
-      baby:         { label: 'Baby Products',             avg: 51 },
-      pet:          { label: 'Pet Supplies',              avg: 43 },
-      electronics:  { label: 'Electronics & Accessories', avg: 47 },
-      sports:       { label: 'Sports & Fitness',          avg: 50 },
-      outdoor:      { label: 'Outdoor & Garden',          avg: 42 },
-      food:         { label: 'Food & Grocery',            avg: 44 },
-      other:        { label: 'Other',                     avg: 48 },
+    const CATEGORIES = {
+      supplements:  { label: 'Supplements & Vitamins' },
+      beauty:       { label: 'Beauty & Skincare' },
+      health:       { label: 'Health & Household' },
+      kitchen:      { label: 'Kitchen & Home' },
+      baby:         { label: 'Baby Products' },
+      pet:          { label: 'Pet Supplies' },
+      electronics:  { label: 'Electronics & Accessories' },
+      sports:       { label: 'Sports & Fitness' },
+      outdoor:      { label: 'Outdoor & Garden' },
+      food:         { label: 'Food & Grocery' },
+      other:        { label: 'Other' },
     };
 
     /* ════════════════════════════════════════════════════════════════════════
@@ -732,7 +687,7 @@
       ['imageCount','lifestyle','infographic','aplusVisual','video'],             // 1
       ['titleLength','bulletCount','bulletLength','brandStoryCopy','description'],// 2
       ['brandInTitle','keywordInTitle','backendTerms','categoryAttrs'],           // 3
-      ['whiteBg','imageRes','aplusTech','brandStoryTech','variations','reviewCount'], // 4
+      ['whiteBg','imageRes','variations','reviewCount'], // 4
     ];
 
     /* ── Collect all DOM inputs, then validate required fields for step ── */
@@ -827,14 +782,14 @@
 
     function scoreCopy(a) {
       let s = 0, items = [];
-      const tMap = {under80:2,'80to150':5,'150to200':4,over200:1};
+      const tMap = {under40:3,'40to75':5,'76to150':2,over150:0};
       const tPts = tMap[a.titleLength]||0;  s+=tPts; items.push({key:'titleLength',   label:'Title length',         pts:tPts, max:5});
       const bc   = a.bulletCount;
       const bcPts= bc>=5?6:bc===4?4:bc>=1?2:0; s+=bcPts; items.push({key:'bulletCount',label:'Bullet count',         pts:bcPts,max:6});
       const blMap= {short:2,medium:5,long:3};
       const blPts= blMap[a.bulletLength]||0; s+=blPts; items.push({key:'bulletLength', label:'Bullet length',        pts:blPts,max:5});
       const bsPts= a.brandStoryCopy==='yes'?4:0; s+=bsPts; items.push({key:'brandStoryCopy',label:'Brand Story section',pts:bsPts,max:4});
-      const dPts = a.description==='yes'?4:0; s+=dPts; items.push({key:'description',  label:'Product description',  pts:dPts, max:4});
+      const dPts = a.description==='yes'?5:0; s+=dPts; items.push({key:'description',  label:'Product description',  pts:dPts, max:5});
       return { score:s, items };
     }
 
@@ -845,7 +800,7 @@
       const kbPts = parseInt(a.keywordBullets,10)||3; s+=kbPts; items.push({key:'keywordBullets',label:'Keywords in bullets',pts:kbPts,max:5});
       const btMap = {yes:5,no:0,unsure:2};
       const btPts = btMap[a.backendTerms]||0; s+=btPts; items.push({key:'backendTerms',  label:'Backend search terms',    pts:btPts,max:5});
-      const caPts = a.categoryAttrs==='yes'?5:0; s+=caPts; items.push({key:'categoryAttrs',label:'Category attributes',   pts:caPts,max:5});
+      const caPts = a.categoryAttrs==='yes'?5:a.categoryAttrs==='unsure'?2:0; s+=caPts; items.push({key:'categoryAttrs',label:'Category attributes',   pts:caPts,max:5});
       return { score:s, items };
     }
 
@@ -884,7 +839,7 @@
       if (a.aplusVisual === 'yes' ||
           a.aplusTech   === 'yes')      w.push("🏆 A+ Content present — you're using one of the strongest conversion tools available.");
       if (a.video === 'yes')            w.push("🏆 Video content — you're ahead of most competitors who still skip this.");
-      if (a.titleLength === '80to150')  w.push("🏆 Title length is in the sweet spot — readable and keyword-rich.");
+      if (a.titleLength === '40to75')   w.push("🏆 Title is inside Amazon's 75 character limit.");
       if (a.bulletCount >= 5)           w.push("🏆 All 5 bullets used — maximum real estate, maximum impact.");
       if (a.brandStoryCopy === 'yes')   w.push("🏆 Brand Story active — you're building trust beyond the product.");
       if (a.backendTerms === 'yes')     w.push("🏆 Backend search terms filled — your invisible SEO layer is working.");
@@ -901,23 +856,23 @@
 
       /* — Visual — */
       if (a.imageCount < 4)
-        recs.push({ emoji:'📸', issue:'Low image count', action:'Add more images. Listings with 7+ images convert significantly better. Shoot: hero on white, 2 lifestyle shots, 2 infographics, 1 scale reference, 1 packaging shot.', why:"Amazon's algorithm favors listings that use all available image slots." });
+        recs.push({ emoji:'📸', issue:'Low image count', action:'Add more images. Aim for at least 7. Shoot: hero on white, 2 lifestyle shots, 2 infographics, 1 scale reference, 1 packaging shot.', why:"Empty slots are questions you left unanswered." });
       if (a.lifestyle === 'no')
-        recs.push({ emoji:'🏠', issue:'No lifestyle images', action:'Show your product being used by a real person in a real setting. This builds emotional connection and helps buyers visualize ownership.', why:'Lifestyle images consistently outperform product-only images in A/B tests.' });
+        recs.push({ emoji:'🏠', issue:'No lifestyle images', action:'Show your product being used by a real person in a real setting. This builds emotional connection and helps buyers visualize ownership.', why:'Buyers need to picture the size, setting and use.' });
       if (a.infographic === 'no')
-        recs.push({ emoji:'📊', issue:'No infographic images', action:'Use text overlays to call out key features, dimensions, or ingredients. These are the images that answer questions before they\'re asked.', why:'Infographics reduce buyer uncertainty and decrease return rates.' });
+        recs.push({ emoji:'📊', issue:'No infographic images', action:'Use text overlays to call out key features, dimensions, or ingredients. These are the images that answer questions before they\'re asked.', why:'They answer the questions that stop people buying.' });
       if (a.aplusVisual === 'no')
-        recs.push({ emoji:'✨', issue:'No A+ Content', action:'Listings with A+ content see 5-10% higher conversion rates. Use comparison charts, brand story modules, and lifestyle banners.', why:'A+ content is free to add and directly indexed by Amazon\'s search algorithm.' });
+        recs.push({ emoji:'✨', issue:'No A+ Content', action:'Add A+ modules: a banner, feature close-ups and a comparison chart of your own range. You need Brand Registry.', why:'It is free for brand owners and fills the space where buyers go for detail.' });
       if (a.video === 'no')
-        recs.push({ emoji:'🎬', issue:'No product video', action:'Even a simple 30-second video showing the product in use increases buyer confidence. Amazon prioritizes listings with video in search results.', why:'Listings with video have lower return rates and higher conversion.' });
+        recs.push({ emoji:'🎬', issue:'No product video', action:'Even a simple 30 second video of the product in use helps buyers see how it works.', why:'Video shows scale and use in a way stills can\'t.' });
 
       /* — Copywriting — */
-      if (a.titleLength === 'under80')
-        recs.push({ emoji:'📝', issue:'Title too short', action:"You're leaving searchable real estate empty. Include your brand name, primary keyword, key feature, size/quantity, and a benefit.", why:'Short titles leave keywords and context on the table.' });
-      if (a.titleLength === 'over200')
-        recs.push({ emoji:'✂️', issue:'Title too long', action:'Keyword-stuffed titles hurt readability and trust. Edit down to 150–200 characters — enough for SEO without looking spammy.', why:"Amazon truncates long titles in search results, hiding your best copy." });
+      if (a.titleLength === 'under40')
+        recs.push({ emoji:'📝', issue:'Title has room to spare', action:'You have up to 75 characters. Use them for brand, main keyword, and the one detail that sets the product apart, such as size or quantity.', why:'A very short title leaves out words buyers search for.' });
+      if (a.titleLength === '76to150' || a.titleLength === 'over150')
+        recs.push({ emoji:'✂️', issue:'Title is over 75 characters', action:'Cut it to 75 characters including spaces, and move the extra detail into the Item Highlights field (up to 125 characters).', why:'Since 27 July 2026 Amazon limits titles to 75 characters outside media, and may rewrite longer ones for you.' });
       if (a.bulletCount < 4)
-        recs.push({ emoji:'🔹', issue:'Not enough bullet points', action:'Amazon allows 5 — use all of them. Each bullet should lead with a benefit in caps, then explain with supporting details.', why:'Bullet points are the first thing buyers read after the title and images.' });
+        recs.push({ emoji:'🔹', issue:'Not enough bullet points', action:'Amazon allows 5 — use all of them. Start each with a short header and a colon, then explain it in plain sentence case.', why:'Bullet points are the first thing buyers read after the title and images.' });
       if (a.bulletLength === 'short')
         recs.push({ emoji:'📏', issue:'Bullet points too short', action:'Expand each one to 150–250 characters. Lead with the benefit, follow with the feature, close with the proof.', why:'Thin bullets signal a low-effort listing and fail to address buyer objections.' });
       if (a.bulletLength === 'long')
@@ -937,7 +892,9 @@
       if (a.backendTerms === 'no')
         recs.push({ emoji:'⚙️', issue:'Backend search terms empty', action:'Fill these in via Seller Central. These are invisible to shoppers but critical for search ranking. Use all 250 bytes — include misspellings, synonyms, and Spanish translations.', why:"Backend terms are a direct ranking input Amazon never shows to competitors." });
       if (a.backendTerms === 'unsure')
-        recs.push({ emoji:'⚙️', issue:'Backend search terms — not sure', action:"Check Seller Central → Edit Listing → Keywords tab. If this field is empty, you're missing a major ranking opportunity.", why:"Not knowing means they're probably empty. It takes 10 minutes to fix." });
+        recs.push({ emoji:'⚙️', issue:'Backend search terms — not sure', action:"Check Seller Central → Edit Listing → Keywords tab. If this field is empty, fill it with words buyers use that aren't already in your copy.", why:"These can't be seen from the public listing, so only the account owner can check." });
+      if (a.categoryAttrs === 'unsure')
+        recs.push({ emoji:'📋', issue:'Category attributes: worth checking', action:'Open the listing in Seller Central and check that size, material and the other category fields are filled in.', why:'Shoppers filter by these fields.' });
       if (a.categoryAttrs === 'no')
         recs.push({ emoji:'📋', issue:'Category attributes incomplete', action:'Complete all category-specific attributes in Seller Central. Size, material, scent, flavor — these fields power Amazon\'s filtered search.', why:"Incomplete attributes mean you're invisible in filtered results." });
 
@@ -946,14 +903,10 @@
         recs.push({ emoji:'⬜', issue:'Main image not on white background', action:'Your main image needs a pure white background (RGB 255,255,255). Amazon requires this and may suppress listings that don\'t comply.', why:"Non-compliant hero images can be suppressed from search results entirely." });
       if (a.imageRes === 'no')
         recs.push({ emoji:'🔍', issue:'Images below 1000px', action:'Upgrade your images to at least 1600×1600 pixels. Images under 1000px disable the zoom function, which shoppers rely on to inspect product details.', why:"Zoom capability directly increases conversion — buyers need to see detail." });
-      if (a.aplusTech === 'no')
-        recs.push({ emoji:'📐', issue:'No A+ Content (technical)', action:"A+ content isn't just visual — it's a technical ranking factor. Amazon has confirmed that A+ content is indexed for search.", why:"Not having it puts you at a structural disadvantage in rankings." });
-      if (a.brandStoryTech === 'no')
-        recs.push({ emoji:'📐', issue:'No Brand Story module', action:"The Brand Story module is a separate feature from A+ Content. It appears above A+ and lets you cross-sell other products.", why:"Most competitors have it — not having it is a missed opportunity." });
       if (a.variations === 'no')
         recs.push({ emoji:'🔗', issue:'No product variations', action:'If your product comes in multiple sizes, colors, or flavors, link them as variations. Combined review counts and sales velocity across variations boost ranking.', why:"Variation consolidation is one of the highest-leverage technical moves on Amazon." });
       if (a.reviewCount === '0to10')
-        recs.push({ emoji:'⭐', issue:'Fewer than 10 reviews', action:"Focus on getting to 15+ reviews through follow-up emails, the Vine program, or product inserts with QR codes to your review page.", why:"Below 15 reviews, buyers hesitate. Social proof is a conversion floor." });
+        recs.push({ emoji:'⭐', issue:'Fewer than 10 reviews', action:"Focus on getting to 15+ reviews through the Request a Review button and Amazon Vine. Never offer anything in return for a review.", why:"Buyers hesitate when there are only a few reviews." });
       if (a.reviewCount === '11to100')
         recs.push({ emoji:'⭐', issue:'Building review momentum', action:"You have a solid base. Focus on maintaining a 4.3+ star rating and responding to negatives quickly. Consider enrolling in Amazon Vine for a boost.", why:"Review velocity signals product-market fit to Amazon's algorithm." });
 
@@ -976,6 +929,10 @@
       prog4.classList.add('completed');
       prog4.querySelector('.step-dot').textContent = '✓';
 
+      // Asked once, counted in both pillars
+      answers.aplusTech      = answers.aplusVisual;
+      answers.brandStoryTech = answers.brandStoryCopy;
+
       // Score
       const visual = scoreVisual(answers);
       const copy   = scoreCopy(answers);
@@ -984,7 +941,7 @@
       const total  = visual.score + copy.score + seo.score + tech.score;
       lastScore    = total;
 
-      const cat      = BENCHMARKS[answers.category] || BENCHMARKS.other;
+      const cat      = CATEGORIES[answers.category] || CATEGORIES.other;
       const scoreCol = scoreHex(total, 100);
 
       // Tier
@@ -996,14 +953,15 @@
         tier    = 'Room to improve';
         tierSub = 'Solid foundation, but the gaps are showing. The best listings in your category are doing things you\'re not. The good news: every fix here is actionable.';
       } else if (total >= 50) {
-        tier    = 'Middle of the pack';
-        tierSub = 'You\'re blending in when you should be standing out. Most of these fixes take hours, not weeks.';
+        tier    = 'Halfway there';
+        tierSub = 'The basics are part done. Most of these fixes take hours, not weeks.';
       } else {
         tier    = 'Needs work';
         tierSub = 'This listing is working against itself. The product might be great — but the listing isn\'t telling that story. Start with the recommendations below.';
       }
 
-      lastResults = { total, visual, copy, seo, tech, tier, tierSub, cat, scoreCol };
+      const product = document.getElementById('productName').value.trim();
+      lastResults = { product, total, visual, copy, seo, tech, tier, tierSub, cat, scoreCol };
 
       // ── Populate DOM ──────────────────────────────────────────────────────
 
@@ -1015,37 +973,6 @@
       document.getElementById('scoreNumber').textContent = total;
       document.getElementById('scoreTier').textContent   = tier;
       document.getElementById('scoreTierSub').textContent= tierSub;
-
-      // Benchmark
-      const diff     = total - cat.avg;
-      const diffAbs  = Math.abs(diff);
-      const aboveAvg = diff >= 0;
-      const diffCol  = aboveAvg ? '#4ADE80' : diffAbs >= 15 ? '#F87171' : '#FBBF24';
-
-      document.getElementById('benchAvgLabel').innerHTML =
-        `Average <strong>${cat.label}</strong> listing scores <strong>${cat.avg}/100</strong>`;
-
-      const pinAvg  = document.getElementById('benchPinAvg');
-      const pinUser = document.getElementById('benchPinUser');
-      pinAvg.style.left  = `${cat.avg}%`;
-      pinUser.style.left = `${total}%`;
-      pinUser.style.background = scoreCol;
-      document.getElementById('benchPinUserLabel').style.color = scoreCol;
-
-      document.getElementById('benchVerdict').innerHTML = aboveAvg
-        ? `<strong style="color:#4ADE80">You're ${diffAbs} point${diffAbs!==1?'s':''} above</strong> the average ${cat.label} listing.`
-        : `<strong style="color:${diffCol}">You're ${diffAbs} point${diffAbs!==1?'s':''} below</strong> the average ${cat.label} listing.`;
-
-      let context = '';
-      if (total >= 80)       context = 'Top-tier. This listing would stand out on any shelf.';
-      else if (total >= 60)  context = `Above average, but the best listings in ${cat.label} are pulling ahead.`;
-      else if (total >= 50)  context = 'Middle of the pack. You\'re blending in, not standing out.';
-      else                   context = 'Below average. Your competitors are outperforming this listing on basic fundamentals.';
-      document.getElementById('benchContext').textContent = context;
-
-      // Email gate sub copy
-      document.getElementById('emailGateSub').textContent =
-        `Get your pillar-by-pillar analysis and specific recommendations for your ${cat.label} listing.`;
 
       // Pillar bars (pre-set widths to 0, animated after gate)
       const pillars = [
@@ -1100,8 +1027,6 @@
       if (total >= 80) {
         document.getElementById('sectionShelfBadge').classList.remove('hidden');
         document.getElementById('badgeScorePreview').textContent = `${total}/100`;
-        const embedCode = `<a href="https://shelvd-score.vercel.app"><img src="https://shelvd-score.vercel.app/badge/${total}.svg" alt="Shelvd Score: ${total}"></a>`;
-        document.getElementById('embedCodeDisplay').textContent = embedCode;
       }
 
       // ── Show results, hide form ────────────────────────────────────────────
@@ -1112,18 +1037,15 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
       // ── Reveal sequence ────────────────────────────────────────────────────
-      if (paidAccess) {
+      if (paidAccess || !STRIPE_LINK) {
         // Returning from Stripe — skip gate, unlock everything
         reveal('sectionBadge',     80);
-        reveal('sectionBenchmark', 650);
         reveal('sectionWins',      1200);
         setTimeout(revealFullResults, 1800);
       } else {
         reveal('sectionBadge',          80);
-        reveal('sectionBenchmark',      650);
         reveal('sectionWins',           1200);
         reveal('sectionPayGate',        1800);
-        reveal('sectionEmailCapture',   2200);
       }
     }
 
@@ -1141,12 +1063,12 @@
 
     // Save answers before Stripe redirect so we can restore on return
     function prepareStripeRedirect() {
-      try { sessionStorage.setItem('shelvd_paid_answers', JSON.stringify(answers)); } catch(e) {}
+      try { localStorage.setItem('shelvd_paid_answers', JSON.stringify(answers)); } catch(e) {}
     }
 
     // Skip → show pillar bars only, free-only notice, no recs/PDF/badge
     function unlockSkip() {
-      ['sectionPayGate','sectionEmailCapture'].forEach(id => {
+      ['sectionPayGate'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         el.style.transition = 'opacity 280ms ease';
@@ -1162,22 +1084,6 @@
           if (sn) setTimeout(() => sn.classList.add('shown'), 40);
         }, 1100);
       }, 320);
-    }
-
-    // Email lead capture (does NOT unlock paid content)
-    function submitLeadEmail() {
-      const emailVal = document.getElementById('emailInput').value.trim();
-      const errEl    = document.getElementById('emailError');
-      if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
-        errEl.classList.add('visible');
-        return;
-      }
-      errEl.classList.remove('visible');
-      try { localStorage.setItem('shelvd_email', emailVal); } catch(e) {}
-      document.getElementById('emailInput').disabled = true;
-      const sendBtn = document.querySelector('#sectionEmailCapture .btn');
-      if (sendBtn) sendBtn.disabled = true;
-      document.getElementById('emailCaptureConfirm').classList.add('visible');
     }
 
     // Animate pillar rows in (shared between paid + free paths)
@@ -1198,7 +1104,7 @@
     // Unlock full paid results (called when paidAccess=true or from Stripe redirect)
     function revealFullResults() {
       // Collapse gate sections
-      ['sectionPayGate','sectionEmailCapture'].forEach(id => {
+      ['sectionPayGate'].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.style.display = 'none'; }
       });
@@ -1212,10 +1118,11 @@
 
     /* ── Stripe return — restore session after ?paid=1 redirect ─────────── */
     document.addEventListener('DOMContentLoaded', () => {
+      if (STRIPE_LINK) document.querySelectorAll('[data-stripe]').forEach(a => { a.href = STRIPE_LINK; });
       const params = new URLSearchParams(window.location.search);
       if (params.get('paid') !== '1') return;
       try {
-        const saved = JSON.parse(sessionStorage.getItem('shelvd_paid_answers') || 'null');
+        const saved = JSON.parse(localStorage.getItem('shelvd_paid_answers') || 'null');
         if (!saved) return;
         Object.assign(answers, saved);
         paidAccess = true;
@@ -1227,7 +1134,7 @@
        SHARE
     ════════════════════════════════════════════════════════════════════════ */
     function shareScore() {
-      const cat  = BENCHMARKS[answers.category] || BENCHMARKS.other;
+      const cat  = CATEGORIES[answers.category] || CATEGORIES.other;
       const text = `I just scored my Amazon listing with Shelvd: ${lastScore}/100 (${cat.label}). How does yours stack up? → shelvd-score.vercel.app`;
       navigator.clipboard.writeText(text).then(() => {
         const fb = document.getElementById('copyFeedback');
@@ -1367,6 +1274,14 @@
       ctx.font      = '400 13px "Inter", sans-serif';
       ctx.fillText(cat.label, LCX, by - 20);
 
+      // Product name, below badge, shrunk to fit the left panel
+      if (r.product) {
+        let fs = 18;
+        ctx.fillStyle = '#F0EFEB';
+        do { ctx.font = `500 ${fs}px "Inter", sans-serif`; } while (ctx.measureText(r.product).width > 460 && --fs > 11);
+        ctx.fillText(r.product, LCX, by + BH + 40, 460);
+      }
+
       // Badge fill
       ctx.fillStyle = '#161618';
       drawRoundRect(ctx, bx, by, BW, BH, BR); ctx.fill();
@@ -1387,20 +1302,6 @@
       ctx.fillStyle = '#8A897F';
       ctx.font      = '500 17px "Space Grotesk", sans-serif';
       ctx.fillText('/100', LCX, LCY + 52);
-
-      // Benchmark delta — just below badge, aligns with last bar bottom
-      // bar3Bot ≈ by + BH + 36  (within ~10px by design)
-      const diff    = r.total - cat.avg;
-      const diffCol = diff >= 0 ? '#4ADE80' : Math.abs(diff) >= 15 ? '#F87171' : '#FBBF24';
-      ctx.fillStyle = diffCol;
-      ctx.font      = '500 14px "Inter", sans-serif';
-      ctx.fillText(
-        diff >= 0
-          ? `${Math.abs(diff)} pts above the ${cat.label} average`
-          : `${Math.abs(diff)} pts below the ${cat.label} average`,
-        LCX,
-        by + BH + 38   // ≈ bar3Bot by construction
-      );
 
       ctx.textAlign = 'left';
 
@@ -1489,6 +1390,7 @@
           .replace(/\u2192/g, ' -> ')  // right arrow  (e.g. Seller Central -> Edit Listing)
           .replace(/[\u2018\u2019]/g, "'")  // curly single quotes
           .replace(/[\u201C\u201D]/g, '"')  // curly double quotes
+          .replace(/\u00D7/g, 'x')     // multiplication sign
           .replace(/\u2026/g, '...')   // ellipsis
           .replace(/[^\x20-\x7E]/g, '') // strip any remaining non-ASCII (emojis etc)
           .trim();
@@ -1571,24 +1473,13 @@
       doc.setFontSize(13);
       doc.setFont('helvetica','normal');
       doc.text(r.cat.label, W/2, 428, { align:'center' });
-
-      // Benchmark line
-      const diff    = r.total - r.cat.avg;
-      const benchC  = diff>=0 ? C.green : Math.abs(diff)>=15 ? C.red : C.amber;
-      doc.setTextColor(...benchC);
-      doc.setFontSize(12);
-      doc.text(
-        diff>=0
-          ? `${Math.abs(diff)} pts above the ${r.cat.label} average (${r.cat.avg}/100)`
-          : `${Math.abs(diff)} pts below the ${r.cat.label} average (${r.cat.avg}/100)`,
-        W/2, 456, { align:'center' }
-      );
+      if (r.product) { doc.setTextColor(...C.text); doc.text(pl(r.product), W/2, 456, { align:'center', maxWidth: 460 }); }
 
       // Date
       doc.setTextColor(...C.muted);
       doc.setFontSize(11);
       doc.text(
-        `Generated ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}`,
+        `Generated ${new Date().toLocaleDateString('en-GB',{month:'long',day:'numeric',year:'numeric'})}`,
         W/2, 500, { align:'center' }
       );
 
@@ -1643,8 +1534,8 @@
         const dLines = doc.splitTextToSize(p.desc, W-96);
         doc.text(dLines, 48, barY + 20);
 
-        py += 20 + dLines.length*13 + 24;
-        if (py < H-80) sectionRule(py-8);
+        py += 20 + dLines.length*13 + 38;
+        if (py < H-80) sectionRule(py-26);
       });
 
       pageFooter();
@@ -1766,18 +1657,6 @@
     }
 
     /* ════════════════════════════════════════════════════════════════════════
-       EMBED CODE COPY
-    ════════════════════════════════════════════════════════════════════════ */
-    function copyEmbedCode() {
-      const code = document.getElementById('embedCodeDisplay').textContent;
-      navigator.clipboard.writeText(code).then(() => {
-        const el = document.getElementById('embedCopied');
-        el.classList.add('visible');
-        setTimeout(() => el.classList.remove('visible'), 2500);
-      }).catch(() => prompt('Copy embed code:', code));
-    }
-
-    /* ════════════════════════════════════════════════════════════════════════
        RESET
     ════════════════════════════════════════════════════════════════════════ */
     function resetForm() {
@@ -1789,7 +1668,7 @@
       ['imageCount','bulletCount'].forEach(id => {
         const el = document.getElementById(id); if (el) el.value = '';
       });
-      ['category','titleLength','bulletLength','reviewCount'].forEach(id => {
+      ['category','titleLength','bulletLength','reviewCount','productName'].forEach(id => {
         const el = document.getElementById(id); if (el) el.value = '';
       });
       const slider = document.getElementById('keywordBullets');
@@ -1821,17 +1700,10 @@
       document.getElementById('fullResults').style.display  = 'none';
       document.getElementById('freeOnlyNotice').style.display = 'none';
       // Restore pay gate + email capture
-      ['sectionPayGate','sectionEmailCapture'].forEach(id => {
+      ['sectionPayGate'].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.style.display = ''; el.style.opacity = ''; el.style.transition = ''; }
       });
-      // Email capture reset
-      const emailInputEl = document.getElementById('emailInput');
-      if (emailInputEl) { emailInputEl.value = ''; emailInputEl.disabled = false; }
-      const sendBtn = document.querySelector('#sectionEmailCapture .btn');
-      if (sendBtn) sendBtn.disabled = false;
-      document.getElementById('emailCaptureConfirm').classList.remove('visible');
-      document.getElementById('emailError').classList.remove('visible');
       document.getElementById('sectionShelfBadge').classList.add('hidden');
       document.getElementById('copyFeedback').classList.remove('visible');
 
