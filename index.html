@@ -265,6 +265,7 @@
     /* ── Misc ────────────────────────────────────────────────────────────── */
     .hidden { display: none !important; }
     #fullResults { display: none; }
+    @media (max-width: 760px) { .results-wrap { padding-left: 16px; padding-right: 16px; } }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 </head>
@@ -693,16 +694,21 @@
     /* ── Collect all DOM inputs, then validate required fields for step ── */
     function collectAndValidate(stepIndex) {
       const cat = document.getElementById('category');
-      if (cat && cat.value) answers.category = cat.value;
+      if (cat && cat.value) answers.category = cat.value; else delete answers.category;
 
       ['imageCount','bulletCount'].forEach(id => {
         const el = document.getElementById(id);
-        if (el && el.value !== '') answers[id] = parseInt(el.value, 10);
+        if (!el) return;
+        const n = parseInt(el.value, 10);
+        if (isNaN(n)) { delete answers[id]; return; }
+        // Keep typed numbers inside the allowed range
+        answers[id] = Math.min(parseInt(el.max, 10), Math.max(parseInt(el.min, 10), n));
+        el.value = answers[id];
       });
 
       ['titleLength','bulletLength','reviewCount'].forEach(id => {
         const el = document.getElementById(id);
-        if (el && el.value) answers[id] = el.value;
+        if (el && el.value) answers[id] = el.value; else delete answers[id];
       });
 
       const slider = document.getElementById('keywordBullets');
@@ -722,7 +728,7 @@
       const el  = document.getElementById(id);
       const min = parseInt(el.min, 10);
       const max = parseInt(el.max, 10);
-      const cur = el.value === '' ? (delta > 0 ? min - 1 : max + 1) : parseInt(el.value, 10);
+      const cur = el.value === '' ? (delta > 0 ? min : min + 1) : parseInt(el.value, 10);
       el.value  = Math.min(max, Math.max(min, cur + delta));
       answers[id] = parseInt(el.value, 10);
     }
@@ -857,6 +863,8 @@
       /* — Visual — */
       if (a.imageCount < 4)
         recs.push({ emoji:'📸', issue:'Low image count', action:'Add more images. Aim for at least 7. Shoot: hero on white, 2 lifestyle shots, 2 infographics, 1 scale reference, 1 packaging shot.', why:"Empty slots are questions you left unanswered." });
+      if (a.imageCount >= 4 && a.imageCount < 7)
+        recs.push({ emoji:'📸', issue:'Room for more images', action:'You have a decent start. Take the gallery to at least 7 with shots that answer new questions, such as scale, close-up detail or what is in the box.', why:'Empty slots are questions you left unanswered.' });
       if (a.lifestyle === 'no')
         recs.push({ emoji:'🏠', issue:'No lifestyle images', action:'Show your product being used by a real person in a real setting. This builds emotional connection and helps buyers visualize ownership.', why:'Buyers need to picture the size, setting and use.' });
       if (a.infographic === 'no')
@@ -871,7 +879,7 @@
         recs.push({ emoji:'📝', issue:'Title has room to spare', action:'You have up to 75 characters. Use them for brand, main keyword, and the one detail that sets the product apart, such as size or quantity.', why:'A very short title leaves out words buyers search for.' });
       if (a.titleLength === '76to150' || a.titleLength === 'over150')
         recs.push({ emoji:'✂️', issue:'Title is over 75 characters', action:'Cut it to 75 characters including spaces, and move the extra detail into the Item Highlights field (up to 125 characters).', why:'Since 27 July 2026 Amazon limits titles to 75 characters outside media, and may rewrite longer ones for you.' });
-      if (a.bulletCount < 4)
+      if (a.bulletCount < 5)
         recs.push({ emoji:'🔹', issue:'Not enough bullet points', action:'Amazon allows 5 — use all of them. Start each with a short header and a colon, then explain it in plain sentence case.', why:'Bullet points are the first thing buyers read after the title and images.' });
       if (a.bulletLength === 'short')
         recs.push({ emoji:'📏', issue:'Bullet points too short', action:'Expand each one to 150–250 characters. Lead with the benefit, follow with the feature, close with the proof.', why:'Thin bullets signal a low-effort listing and fail to address buyer objections.' });
@@ -1063,7 +1071,7 @@
 
     // Save answers before Stripe redirect so we can restore on return
     function prepareStripeRedirect() {
-      try { localStorage.setItem('shelvd_paid_answers', JSON.stringify(answers)); } catch(e) {}
+      try { localStorage.setItem('shelvd_paid_answers', JSON.stringify({ ...answers, productName: document.getElementById('productName').value })); } catch(e) {}
     }
 
     // Skip → show pillar bars only, free-only notice, no recs/PDF/badge
@@ -1124,7 +1132,13 @@
       try {
         const saved = JSON.parse(localStorage.getItem('shelvd_paid_answers') || 'null');
         if (!saved) return;
+        document.getElementById('productName').value = saved.productName || '';
+        delete saved.productName;
         Object.assign(answers, saved);
+        // Refill the form so it matches the saved answers
+        ['category','imageCount','bulletCount','titleLength','bulletLength','reviewCount','keywordBullets'].forEach(id => {
+          const el = document.getElementById(id); if (el && saved[id] !== undefined) el.value = saved[id];
+        });
         paidAccess = true;
         submitForm();
       } catch(e) {}
