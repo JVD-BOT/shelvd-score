@@ -1,1733 +1,434 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shelvd Score — Amazon Listing Quality Tool</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <style>
-    /* ── Custom font ─────────────────────────────────────────────────────── */
-    @font-face {
-      font-family: 'Provicali';
-      src: url('Provicali.otf') format('opentype');
-      font-weight: normal;
-      font-style: normal;
-      font-display: swap;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelvd Score: how good is your Amazon listing?</title>
+<meta name="description" content="Score an Amazon listing out of 100 and see what to fix first.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="NEWLOGO.png">
+<link rel="preload" href="HankenGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Provicali;src:url(Provicali.otf) format("opentype");font-display:swap}
+@font-face{font-family:Hanken;src:url(HankenGrotesk.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--ink:#000;--soft:#63636a;--line:#dedee3;--fill:#f2f2f5;--peach:#F2C388;--bad:#b3261e;--gut:clamp(20px,4.5vw,64px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font:400 17px/1.5 Hanken,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--peach);outline-offset:2px}
+[tabindex="-1"]:focus{outline:0}
+[hidden]{display:none!important}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 var(--gut)}
+.top{display:flex;justify-content:space-between;align-items:center;height:76px}
+.mark{font:400 27px/1 Provicali,sans-serif;letter-spacing:-.01em}
+#where{color:var(--soft);font-size:15px;font-variant-numeric:tabular-nums}
+.line{height:2px;background:var(--fill)}
+.line i{display:block;height:100%;width:0;background:var(--ink);transition:width .45s cubic-bezier(.2,.7,.2,1)}
+main{flex:1}
 
-    /* ── Tokens ──────────────────────────────────────────────────────────── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+.step{display:none;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,96px);padding:clamp(40px,7vw,88px) 0 72px}
+.step.on{display:grid}
+.intro h1,.intro h2,.r-head{font-weight:600;letter-spacing:-.035em;text-wrap:balance}
+.intro h1{font-size:clamp(42px,5.6vw,76px);line-height:1}
+.intro h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
+.intro p{color:var(--soft);font-size:19px;line-height:1.45;margin-top:20px;max-width:26em}
+.lead{font-size:21px;font-weight:600;letter-spacing:-.01em;margin-bottom:18px}
 
-    :root {
-      --bg:        #0C0C0E;
-      --surface:   #161618;
-      --surface-2: #1E1E21;
-      --text:      #F0EFEB;
-      --muted:     #8A897F;
-      --border:    #2A2A2D;
-      --border-l:  #E8E6DC;
-      --green:     #4ADE80;
-      --amber:     #FBBF24;
-      --red:       #F87171;
-      --blue:      #60A5FA;
-      --brand:     #F2C388;
-      --font-display: 'Provicali', 'Space Grotesk', sans-serif;
-      --font-head:    'Space Grotesk', sans-serif;
-      --font-ui:      'Inter', sans-serif;
-      --r-sm: 8px; --r-md: 14px; --r-lg: 20px;
-      --ease: 240ms cubic-bezier(0.4, 0, 0.2, 1);
-    }
+.opt{min-height:44px;padding:0 18px;border-radius:9px;font-weight:500;white-space:nowrap;transition:background .15s,color .15s}
+.seg{display:inline-flex;background:var(--fill);border-radius:12px;padding:3px}
+.opt:hover{background:#e6e6eb}
+.opt[aria-pressed=true]{background:var(--ink);color:#fff}
+.cats .seg{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;background:none;padding:0;border-radius:0}
+.cats .opt{text-align:left;padding:0 14px;margin:0 -14px;min-height:54px;font-size:18px;position:relative;white-space:normal}
+.cats .opt::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:1px;background:var(--line)}
+.cats .opt[aria-pressed=true]::after{opacity:0}
+.name{display:block;margin-top:36px}
+.name span{display:block;font-weight:600;margin-bottom:8px}
+.name em{font-style:normal;font-weight:400;color:var(--soft);margin-left:4px}
+.name input{width:100%;height:52px;border:0;border-radius:12px;background:var(--fill);padding:0 16px}
 
-    html { scroll-behavior: smooth; }
-    body { background: var(--bg); color: var(--text); font-family: var(--font-ui); font-size: 15px; line-height: 1.6; min-height: 100vh; }
+.q{display:flex;justify-content:space-between;align-items:center;gap:16px 28px;padding:20px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.q:first-child{padding-top:6px}
+.q-text{flex:1 1 230px}
+.q-label{font-size:18px;font-weight:500;line-height:1.35}
+.q-help{color:var(--soft);font-size:15px;line-height:1.4;margin-top:3px}
+.miss .q-label,.err{color:var(--bad)}
+.stepper{display:inline-flex;align-items:center;background:var(--fill);border-radius:12px;padding:3px}
+.stepper button{width:46px;height:44px;border-radius:9px;font-size:22px;line-height:1}
+.stepper button:hover{background:#e6e6eb}
+.stepper input{width:46px;height:44px;border:0;background:none;text-align:center;font-weight:600;font-size:19px;-moz-appearance:textfield;border-radius:6px}
+.stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
+::placeholder{color:#74747b;font-weight:400}
+.nav{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:32px}
+.err{margin-right:auto;font-weight:500;font-size:16px}
+.btn{height:52px;padding:0 28px;border-radius:26px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
+.solid{background:var(--ink);color:#fff}
+.solid:hover{background:#2b2b2b}
+.quiet:hover,.fillb:hover{background:#e6e6eb}
+.fillb{background:var(--fill)}
 
-    .container { width: 100%; max-width: 680px; margin: 0 auto; padding: 0 20px; }
+#results{padding:28px 0 88px}
+.panel{background:var(--peach);border-radius:28px;padding:clamp(24px,3.6vw,48px)}
+.p-top{display:flex;justify-content:space-between;gap:24px;font-weight:500;font-size:18px}
+.p-top span:last-child{text-align:right}
+.shelf{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:end;margin-top:clamp(40px,7vw,96px);border-bottom:10px solid var(--ink)}
+.big{font:400 clamp(170px,31vw,410px)/.72 Provicali,sans-serif;letter-spacing:-.045em;margin-left:-.03em;padding-bottom:0}
+.big.three{font-size:clamp(120px,22vw,290px)}
+.blocks{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,1vw,14px);align-items:end;height:clamp(150px,24vw,300px)}
+.blocks div{height:100%;display:flex;flex-direction:column;justify-content:flex-end}
+.blocks b{font-size:clamp(17px,2vw,24px);font-weight:600;padding-bottom:6px;font-variant-numeric:tabular-nums}
+.blocks i{display:block;background:var(--ink);height:0;transition:height .8s cubic-bezier(.2,.75,.2,1)}
+.under{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);margin-top:14px}
+.under p{font-size:18px;font-weight:600}
+.labels{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,1vw,14px);font-size:15px;font-weight:500}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0}
+#said{align-self:center;color:var(--soft);padding-left:6px}
+.r-sec{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px clamp(32px,6vw,96px);margin-top:clamp(56px,8vw,104px)}
+.r-head{font-size:clamp(32px,3.6vw,46px);line-height:1.05}
+.r-sec>div>p{color:var(--soft);margin-top:12px;max-width:24em}
+ul{list-style:none}
+.fix{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;padding:22px 0;border-top:1px solid var(--line)}
+.fix:last-child,.win:last-child{border-bottom:1px solid var(--line)}
+.fix h3{font-size:20px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+.fix span{font-weight:500;color:var(--soft);white-space:nowrap;line-height:1.6}
+.fix p{grid-column:1;color:#3c3c42;max-width:38em}
+.win{padding:15px 0;border-top:1px solid var(--line);font-size:18px}
+.gate{margin-top:56px;padding-top:32px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between}
+.gate p{font-size:21px;font-weight:600;max-width:24em}
+footer{color:var(--soft);font-size:14px;padding:24px 0 32px}
 
-    /* ── Hero ────────────────────────────────────────────────────────────── */
-    .hero { padding: 64px 20px 48px; text-align: center; }
-    .wordmark-img { width: 160px; height: auto; display: block; margin: 0 auto 6px; }
-    .tagline { font-size: 13px; color: var(--muted); letter-spacing: 0.02em; margin-bottom: 48px; }
-    .hero-heading { font-family: var(--font-display); font-weight: normal; font-size: clamp(30px, 6.5vw, 48px); line-height: 1.15; color: var(--brand); margin-bottom: 14px; }
-    .hero-sub { font-size: 15px; color: var(--muted); max-width: 420px; margin: 0 auto; line-height: 1.55; }
-
-    /* ── Progress (5 steps) ──────────────────────────────────────────────── */
-    .progress-wrap { margin: 0 auto 32px; max-width: 500px; padding: 0 20px; }
-    .progress-steps { display: flex; align-items: center; }
-    .progress-step { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; position: relative; }
-    .progress-step:not(:last-child)::after {
-      content: ''; position: absolute; top: 13px;
-      left: calc(50% + 13px); right: calc(-50% + 13px);
-      height: 1px; background: var(--border); z-index: 0;
-      transition: background var(--ease);
-    }
-    .progress-step.completed:not(:last-child)::after { background: var(--brand); }
-    .step-dot {
-      width: 26px; height: 26px; border-radius: 50%;
-      background: var(--surface-2); border: 1.5px solid var(--border);
-      display: flex; align-items: center; justify-content: center;
-      font-family: var(--font-head); font-size: 11px; font-weight: 600;
-      color: var(--muted); transition: all var(--ease); position: relative; z-index: 1;
-    }
-    .progress-step.active   .step-dot { background: var(--brand); border-color: var(--brand); color: #0C0C0E; box-shadow: 0 0 0 4px rgba(242,195,136,.18); }
-    .progress-step.completed .step-dot { background: var(--brand); border-color: var(--brand); color: #0C0C0E; }
-    .step-label { font-size: 9px; font-weight: 500; color: var(--muted); text-align: center; letter-spacing: .04em; text-transform: uppercase; line-height: 1.2; transition: color var(--ease); }
-    .progress-step.active   .step-label,
-    .progress-step.completed .step-label { color: var(--text); }
-
-    /* ── Form card ───────────────────────────────────────────────────────── */
-    .form-wrap { padding: 0 0 80px; }
-    .form-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 36px; }
-    @media (max-width: 520px) { .form-card { padding: 24px 18px; } }
-
-    .form-step { display: none; animation: stepIn 300ms cubic-bezier(.4,0,.2,1) forwards; }
-    .form-step.active { display: block; }
-    @keyframes stepIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
-
-    .step-heading { font-family: var(--font-head); font-weight: 600; font-size: 20px; letter-spacing: -.3px; color: var(--text); margin-bottom: 4px; }
-    .step-desc { font-size: 13px; color: var(--muted); margin-bottom: 26px; line-height: 1.5; }
-
-    /* ── Fields ──────────────────────────────────────────────────────────── */
-    .field { margin-bottom: 22px; }
-    .field label { display: block; font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 10px; line-height: 1.4; }
-
-    .number-stepper { display: flex; align-items: center; width: fit-content; }
-    .stepper-btn { width: 40px; height: 46px; background: var(--surface-2); border: 1.5px solid var(--border); color: var(--text); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all var(--ease); user-select: none; }
-    .stepper-btn:first-child { border-radius: var(--r-sm) 0 0 var(--r-sm); border-right: none; }
-    .stepper-btn:last-child  { border-radius: 0 var(--r-sm) var(--r-sm) 0; border-left: none; }
-    .stepper-btn:hover { background: var(--border); }
-    .stepper-input { width: 70px; height: 46px; background: var(--surface-2); border: 1.5px solid var(--border); color: var(--text); font-family: var(--font-head); font-size: 22px; font-weight: 600; text-align: center; -moz-appearance: textfield; appearance: textfield; }
-    .stepper-input:focus { outline: none; border-color: var(--brand); }
-    .stepper-input::-webkit-inner-spin-button, .stepper-input::-webkit-outer-spin-button { -webkit-appearance: none; }
-
-    .toggle-group { display: flex; gap: 8px; flex-wrap: wrap; }
-    .toggle-btn { padding: 9px 20px; border-radius: var(--r-sm); border: 1.5px solid var(--border); background: var(--surface-2); color: var(--muted); font-family: var(--font-ui); font-size: 13px; font-weight: 500; cursor: pointer; transition: all var(--ease); user-select: none; }
-    .toggle-btn:hover { border-color: var(--brand); color: var(--text); }
-    .toggle-btn.selected { border-color: var(--brand); background: rgba(242,195,136,.1); color: var(--brand); }
-
-    .field select { width: 100%; max-width: 420px; background: var(--surface-2); border: 1.5px solid var(--border); border-radius: var(--r-sm); color: var(--text); font-family: var(--font-ui); font-size: 14px; padding: 11px 40px 11px 14px; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238A897F' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; cursor: pointer; transition: border-color var(--ease); }
-    .field select:focus { outline: none; border-color: var(--brand); }
-    .field select option { background: #1E1E21; }
-
-    .slider-wrap { display: flex; flex-direction: column; gap: 10px; }
-    .slider-row { display: flex; align-items: center; gap: 16px; }
-    .slider-row input[type="range"] { flex: 1; }
-    .slider-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); padding: 0 2px; }
-    input[type="range"] { width: 100%; max-width: 400px; height: 4px; accent-color: var(--brand); cursor: pointer; background: var(--border); border-radius: 2px; outline: none; appearance: none; -webkit-appearance: none; }
-    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--brand); border: 2px solid var(--bg); box-shadow: 0 0 0 2px var(--brand); cursor: pointer; transition: box-shadow var(--ease); }
-    input[type="range"]::-webkit-slider-thumb:hover { box-shadow: 0 0 0 4px rgba(242,195,136,.25); }
-    input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--brand); border: 2px solid var(--bg); cursor: pointer; }
-    .slider-value { font-family: var(--font-head); font-size: 15px; font-weight: 600; color: var(--brand); }
-
-    /* ── Nav buttons ─────────────────────────────────────────────────────── */
-    .form-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); gap: 12px; }
-    .btn { font-family: var(--font-ui); font-size: 14px; font-weight: 600; padding: 12px 24px; border-radius: var(--r-sm); border: none; cursor: pointer; transition: all var(--ease); letter-spacing: .01em; }
-    .btn-primary { background: var(--brand); color: #0C0C0E; }
-    .btn-primary:hover { background: #f7d5a8; }
-    .btn-ghost { background: transparent; color: var(--muted); border: 1.5px solid var(--border); }
-    .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
-    .btn:disabled { opacity: .4; cursor: not-allowed; }
-
-    /* ── Errors ──────────────────────────────────────────────────────────── */
-    .step-error { background: rgba(248,113,113,.08); border: 1px solid rgba(248,113,113,.2); border-radius: var(--r-sm); padding: 10px 14px; font-size: 13px; color: var(--red); margin-bottom: 20px; display: none; }
-    .step-error.visible { display: block; }
-
-    /* ── Results wrap ────────────────────────────────────────────────────── */
-    .results-wrap { display: none; padding: 0 0 80px; }
-    .results-wrap.visible { display: block; }
-
-    /* ── Reveal animation system ─────────────────────────────────────────── */
-    .reveal-section { opacity: 0; transform: translateY(18px); transition: opacity 450ms ease, transform 450ms ease; pointer-events: none; margin-bottom: 20px; }
-    .reveal-section.shown { opacity: 1; transform: translateY(0); pointer-events: auto; }
-
-    /* ── Score badge ─────────────────────────────────────────────────────── */
-    .score-badge-wrap { text-align: center; padding-bottom: 8px; }
-    .score-badge { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 148px; height: 148px; border-radius: 20%; background: var(--surface); border: 2px solid var(--green); margin-bottom: 18px; }
-    .score-number { font-family: var(--font-head); font-weight: 700; font-size: 54px; line-height: 1; color: var(--green); letter-spacing: -2px; }
-    .score-denom { font-family: var(--font-head); font-size: 14px; color: var(--muted); margin-top: 2px; }
-    .score-tier { font-family: var(--font-display); font-weight: normal; font-size: 26px; color: var(--text); margin-bottom: 6px; }
-    .score-tier-sub { font-size: 14px; color: var(--muted); max-width: 520px; margin: 0 auto; line-height: 1.5; }
-
-    /* ── Benchmark ───────────────────────────────────────────────────────── */
-    .benchmark-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 24px 28px; }
-    .benchmark-header { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
-    .benchmark-avg-label { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
-    .benchmark-avg-label strong { color: var(--text); font-weight: 500; }
-    .benchmark-bar-outer { position: relative; margin-bottom: 10px; }
-    .benchmark-track { height: 6px; background: var(--surface-2); border-radius: 3px; position: relative; }
-    .benchmark-pin { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--bg); z-index: 2; transition: left 600ms cubic-bezier(.4,0,.2,1); }
-    .benchmark-pin.user-pin { z-index: 3; }
-    .benchmark-pin-label { position: absolute; top: 14px; transform: translateX(-50%); font-size: 10px; font-weight: 600; font-family: var(--font-head); white-space: nowrap; }
-    .benchmark-verdict { font-size: 14px; color: var(--muted); margin-top: 14px; line-height: 1.5; }
-    .benchmark-verdict strong { font-weight: 600; }
-    .benchmark-context { font-size: 13px; color: var(--muted); margin-top: 8px; border-top: 1px solid var(--border); padding-top: 12px; font-style: italic; }
-
-    /* ── Payment gate ────────────────────────────────────────────────────── */
-    .pay-gate-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 32px 36px; }
-    @media (max-width: 520px) { .pay-gate-card { padding: 22px 18px; } }
-    .pay-gate-heading { font-family: var(--font-head); font-weight: 600; font-size: 20px; color: var(--text); margin-bottom: 10px; }
-    .pay-gate-sub { font-size: 14px; color: var(--muted); margin-bottom: 22px; line-height: 1.55; max-width: 480px; }
-    .pay-gate-features { list-style: none; margin-bottom: 22px; display: flex; flex-direction: column; gap: 9px; }
-    .pay-gate-features li { font-size: 14px; color: var(--text); }
-    .pay-gate-price { font-family: var(--font-head); font-weight: 600; font-size: 15px; color: var(--text); margin-bottom: 18px; }
-    .btn-pay { display: inline-block; background: var(--brand); color: #0C0C0E; font-family: var(--font-ui); font-size: 15px; font-weight: 600; padding: 13px 28px; border-radius: var(--r-sm); text-decoration: none; transition: background var(--ease); margin-bottom: 10px; }
-    .btn-pay:hover { background: #f7d5a8; }
-    .pay-gate-stripe { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
-    .skip-pay-link { background: none; border: none; color: var(--muted); font-family: var(--font-ui); font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; display: block; padding: 0; transition: color var(--ease); }
-    .skip-pay-link:hover { color: var(--text); }
-
-    /* ── Email capture (lead gen below gate) ─────────────────────────────── */
-    .email-capture-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 22px 28px; }
-    @media (max-width: 520px) { .email-capture-card { padding: 18px; } }
-    .email-capture-heading { font-size: 14px; font-weight: 500; color: var(--muted); margin-bottom: 14px; }
-    .email-capture-row { display: flex; gap: 10px; max-width: 440px; }
-    .email-capture-row input[type="email"] { flex: 1; background: var(--surface-2); border: 1.5px solid var(--border); border-radius: var(--r-sm); color: var(--text); font-family: var(--font-ui); font-size: 14px; padding: 11px 14px; transition: border-color var(--ease); }
-    .email-capture-row input[type="email"]:focus { outline: none; border-color: var(--brand); }
-    .email-capture-row input[type="email"]::placeholder { color: var(--muted); }
-    .email-capture-confirm { font-size: 13px; color: var(--green); margin-top: 10px; display: none; }
-    .email-capture-confirm.visible { display: block; }
-    .email-error { font-size: 12px; color: var(--red); margin-top: 6px; display: none; }
-    .email-error.visible { display: block; }
-
-    /* ── Free-only notice (skip path) ────────────────────────────────────── */
-    .free-notice { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-    .free-notice-text { font-size: 13px; color: var(--muted); }
-    .free-notice-link { font-size: 13px; font-weight: 600; color: var(--brand); text-decoration: none; white-space: nowrap; }
-    .free-notice-link:hover { text-decoration: underline; }
-    .free-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
-
-    /* ── Pillars ─────────────────────────────────────────────────────────── */
-    .pillars-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 28px 32px; }
-    @media (max-width: 520px) { .pillars-card { padding: 20px 18px; } }
-    .pillars-heading { font-family: var(--font-head); font-weight: 600; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 22px; }
-    .pillar-row { margin-bottom: 16px; opacity: 0; transform: translateX(-8px); transition: opacity 350ms ease, transform 350ms ease; }
-    .pillar-row.shown { opacity: 1; transform: translateX(0); }
-    .pillar-row:last-child { margin-bottom: 0; }
-    .pillar-meta { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-    .pillar-name { font-size: 14px; font-weight: 500; color: var(--text); }
-    .pillar-score-label { font-family: var(--font-head); font-size: 13px; font-weight: 600; color: var(--muted); }
-    .pillar-bar-track { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
-    .pillar-bar-fill { height: 100%; border-radius: 3px; width: 0%; transition: width 700ms cubic-bezier(.4,0,.2,1); }
-
-    /* ── Wins ────────────────────────────────────────────────────────────── */
-    .wins-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 24px 28px; }
-    .wins-heading { font-family: var(--font-head); font-weight: 600; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
-    .wins-list { display: flex; flex-direction: column; gap: 8px; }
-    .win-item { font-size: 13px; color: var(--muted); line-height: 1.4; }
-    .feedback-empty { font-size: 13px; color: var(--muted); font-style: italic; }
-
-    /* ── Recommendations ─────────────────────────────────────────────────── */
-    .recs-heading { font-family: var(--font-head); font-weight: 600; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
-    .rec-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 18px 20px; margin-bottom: 10px; }
-    .rec-card:last-child { margin-bottom: 0; }
-    .rec-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
-    .rec-emoji { font-size: 20px; line-height: 1; flex-shrink: 0; margin-top: 1px; }
-    .rec-issue { font-family: var(--font-head); font-weight: 600; font-size: 14px; color: var(--text); }
-    .rec-action { font-size: 13px; color: var(--muted); line-height: 1.55; margin-bottom: 8px; padding-left: 32px; }
-    .rec-why { font-size: 12px; color: var(--muted); line-height: 1.45; padding-left: 32px; opacity: .75; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 4px; }
-    .recs-empty { font-size: 13px; color: var(--muted); font-style: italic; padding: 8px 0; }
-
-    /* ── Shelf-worthy badge ──────────────────────────────────────────────── */
-    .shelf-badge-card { background: linear-gradient(135deg, rgba(242,195,136,.06) 0%, rgba(242,195,136,.02) 100%); border: 1px solid rgba(242,195,136,.2); border-radius: var(--r-lg); padding: 28px 32px; }
-    .shelf-badge-heading { font-family: var(--font-head); font-weight: 600; font-size: 17px; color: var(--text); margin-bottom: 4px; }
-    .shelf-badge-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
-    .shelf-badge-preview { display: inline-flex; align-items: center; gap: 10px; background: var(--surface-2); border: 1.5px solid rgba(242,195,136,.3); border-radius: 10px; padding: 10px 18px; margin-bottom: 18px; }
-    .shelf-badge-preview-score { font-family: var(--font-head); font-weight: 700; font-size: 22px; color: var(--brand); }
-    .shelf-badge-preview-label { font-size: 11px; color: var(--muted); line-height: 1.3; }
-    .shelf-badge-preview-img { width: 28px; height: auto; opacity: .85; }
-    .embed-copy-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .embed-code-display { flex: 1; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 9px 12px; font-family: monospace; font-size: 11px; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
-    .btn-copy-embed { background: transparent; border: 1.5px solid var(--border); color: var(--text); font-size: 13px; white-space: nowrap; }
-    .btn-copy-embed:hover { border-color: var(--brand); color: var(--brand); }
-    .embed-copied { font-size: 12px; color: var(--green); display: none; }
-    .embed-copied.visible { display: inline; }
-
-    /* ── Results actions ─────────────────────────────────────────────────── */
-    .results-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .btn-share { background: var(--surface); color: var(--brand); border: 1.5px solid rgba(242,195,136,.3); font-size: 14px; }
-    .btn-share:hover { border-color: var(--brand); background: rgba(242,195,136,.06); }
-    .btn-outline { background: transparent; color: var(--text); border: 1.5px solid var(--border); font-size: 14px; }
-    .btn-outline:hover { border-color: var(--muted); }
-    .btn-download { background: var(--surface-2); color: var(--text); border: 1.5px solid var(--border); font-size: 14px; }
-    .btn-download:hover { border-color: var(--muted); }
-    .btn-pdf { background: var(--brand); color: #0C0C0E; font-size: 14px; }
-    .btn-pdf:hover { background: #f7d5a8; }
-    .copy-feedback { font-size: 12px; color: var(--green); display: none; align-items: center; gap: 4px; }
-    .copy-feedback.visible { display: flex; }
-
-    /* ── Footer ──────────────────────────────────────────────────────────── */
-    footer { border-top: 1px solid var(--border); padding: 32px 20px; text-align: center; }
-    .footer-text { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
-    .footer-link { font-size: 13px; color: var(--brand); text-decoration: none; border-bottom: 1px solid rgba(242,195,136,.3); transition: border-color var(--ease); }
-    .footer-link:hover { border-color: var(--brand); }
-
-    /* ── Misc ────────────────────────────────────────────────────────────── */
-    .hidden { display: none !important; }
-    #fullResults { display: none; }
-    @media (max-width: 760px) { .results-wrap { padding-left: 16px; padding-right: 16px; } }
-  </style>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+@media(max-width:820px){
+ .top{height:64px}
+ .step{grid-template-columns:minmax(0,1fr);gap:30px;padding:36px 0 40px}
+ .intro p{font-size:18px;margin-top:12px}
+ .cats .seg{gap:0 20px}.cats .opt{font-size:16px;line-height:1.25}
+ .q{flex-direction:column;align-items:stretch;padding:22px 0}
+ .q-text{flex:none}
+ .q .seg{display:flex}.q .opt{flex:1;padding:0 6px;font-size:16px}
+ .q .seg:has(:nth-child(4):last-child){display:grid;grid-template-columns:1fr 1fr}
+ .fix p{grid-column:1/-1}
+ .q .stepper{align-self:flex-start}
+ .nav{flex-wrap:wrap}.err{flex-basis:100%}
+ .nav .solid{flex:1}
+ #results{padding-top:16px}
+ .panel{margin:0 calc(var(--gut)*-1 + 8px);border-radius:24px}
+ .shelf,.under{grid-template-columns:minmax(0,1fr)}
+ .shelf{border:0;gap:0;margin-top:44px}
+ .big{font-size:min(54vw,300px);border-bottom:8px solid var(--ink)}
+ .big.three{font-size:40vw}
+ .under{margin:0;display:block}
+ .under p{margin-top:12px}
+ .shelf{display:contents}
+ .big{margin-top:44px}
+ .blocks{height:150px;margin-top:36px;border-bottom:8px solid var(--ink)}
+ .panel{display:flex;flex-direction:column}
+ .under{display:contents}
+ .under p{order:1}.blocks{order:2}.labels{order:3;margin-top:10px;font-size:min(13px,3.5vw);grid-template-columns:repeat(4,minmax(0,1fr))}
+ .acts .btn{flex:1 1 100%}
+ .r-sec{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
 <body>
+<header>
+  <div class="wrap top"><span class="mark" aria-label="Shelvd">shelvd</span><span id="where">1 of 5</span></div>
+  <div class="line" id="line"><i></i></div>
+</header>
+<main class="wrap">
+  <div id="quiz">
+<section class="step on" id="step-0"><div class="intro"><h1 tabindex="-1">Score your Amazon listing.</h1><p>Twenty quick questions. You get a score out of 100 and a list of what to fix first.</p></div><div class="body"><p class="lead" id="q-category">What do you sell?</p><div class="cats" id="row-category"><div class="seg" role="group" aria-labelledby="q-category" data-field="category"><button type="button" class="opt" data-value="supplements" aria-pressed="false">Supplements and vitamins</button><button type="button" class="opt" data-value="beauty" aria-pressed="false">Beauty and skincare</button><button type="button" class="opt" data-value="health" aria-pressed="false">Health and household</button><button type="button" class="opt" data-value="kitchen" aria-pressed="false">Kitchen and home</button><button type="button" class="opt" data-value="baby" aria-pressed="false">Baby</button><button type="button" class="opt" data-value="pet" aria-pressed="false">Pet supplies</button><button type="button" class="opt" data-value="electronics" aria-pressed="false">Electronics</button><button type="button" class="opt" data-value="sports" aria-pressed="false">Sports and fitness</button><button type="button" class="opt" data-value="outdoor" aria-pressed="false">Garden and outdoor</button><button type="button" class="opt" data-value="food" aria-pressed="false">Food and grocery</button><button type="button" class="opt" data-value="other" aria-pressed="false">Something else</button></div></div><label class="name"><span>Product name <em>optional</em></span><input type="text" id="productName" maxlength="60" autocomplete="off"></label><div class="nav"><p class="err" id="error-0" role="alert" hidden></p><button type="button" class="btn solid" data-next>Continue</button></div></div></section>
+<section class="step" id="step-1"><div class="intro"><h2 tabindex="-1">Images</h2><p>What shoppers look at before they read a word.</p></div><div class="body"><div class="q" id="row-imageCount"><div class="q-text"><p class="q-label" id="q-imageCount">How many images are in the gallery?</p></div><div class="stepper"><button type="button" data-step="-1" data-for="imageCount" aria-label="Fewer images">&minus;</button><input id="imageCount" type="number" inputmode="numeric" min="0" max="9" aria-labelledby="q-imageCount" placeholder="0"><button type="button" data-step="1" data-for="imageCount" aria-label="More images">+</button></div></div><div class="q" id="row-lifestyle"><div class="q-text"><p class="q-label" id="q-lifestyle">Do any show the product being used?</p></div><div class="seg" role="group" aria-labelledby="q-lifestyle" data-field="lifestyle"><button type="button" class="opt" data-value="yes" aria-pressed="false">Yes</button><button type="button" class="opt" data-value="no" aria-pressed="false">No</button></div></div><div class="q" id="row-infographic"><div class="q-text"><p class="q-label" id="q-infographic">Do any have text explaining features?</p></div><div class="seg" role="group" aria-labelledby="q-infographic" data-field="infographic"><button type="button" class="opt" data-value="yes" aria-pressed="false">Yes</button><button type="button" class="opt" data-value="no" aria-pressed="false">No</button></div></div><div class="q" id="row-video"><div class="q-text"><p class="q-label" id="q-video">Is there a product video?</p></div><div class="seg" role="group" aria-labelledby="q-video" data-field="video"><button type="button" class="opt" data-value="yes" aria-pressed="false">Yes</button><button type="button" class="opt" data-value="no" aria-pressed="false">No</button></div></div><div class="q" id="row-aplusVisual"><div class="q-text"><p class="q-label" id="q-aplusVisual">Is there A+ Content?</p><p class="q-help">The designed images and text further down the page.</p></div><div class="seg" role="group" aria-labelledby="q-aplusVisual" data-field="aplusVisual"><button type="button" class="opt" data-value="yes" aria-pressed="false">Yes</button><button type="button" class="opt" data-value="no" aria-pressed="false">No</button></div></div><div class="nav"><p class="err" id="error-1" role="alert" hidden></p><button type="button" class="btn quiet" data-back>Back</button><button type="button" class="btn solid" data-next>Continue</button></div></div></section>
+<section class="step" id="step-2"><div class="intro"><h2 tabindex="-1">Copy</h2><p>The words that answer a buyer’s questions.</p></div><div class="body"><div class="q" id="row-titleLength"><div class="q-text"><p class="q-label" id="q-titleLength">How long is the title?</p><p class="q-help">In characters, including spaces.</p></div><div class="seg" role="group" aria-labelledby="q-titleLength" data-field="titleLength"><button type="button" class="opt" data-value="under40" aria-pressed="false">Under 40</button><button type="button" class="opt" data-value="40to75" aria-pressed="false">40 to 75</button><button type="button" class="opt" data-value="76to150" aria-pressed="false">76 to 150</button><button type="button" class="opt" data-value="over150" aria-pressed="false">Over 150</button></div></div><div class="q" id="row-bulletCount"><div class="q-text"><p class="q-label" id="q-bulletCount">How many bullet points?</p></div><div class="stepper"><button type="button" data-step="-1" data-for="bulletCount" aria-label="Fewer bullet points">&minus;</button><input id="bulletCount" type="number" inputmode="numeric" min="0" max="5" aria-labelledby="q-bulletCount" placeholder="0"><button type="button" data-step="1" data-for="bulletCount" aria-label="More bullet points">+</button></div></div><div class="q" id="row-bulletLength"><div class="q-text"><p class="q-label" id="q-bulletLength">How long is a typical bullet?</p><p class="q-help">In characters.</p></div><div class="seg" role="group" aria-labelledby="q-bulletLength" data-field="bulletLength"><button type="button" class="opt" data-value="short" aria-pressed="false">Under 100</button><button type="button" class="opt" data-value="medium" aria-pressed="false">100 to 250</button><button type="button" class="opt" data-value="long" aria-pressed="false">Over 250</button></div></div><div class="q" id="row-description"><div class="q-text"><p class="q-label" id="q-description">Is there a product description?</p></div><div class="seg" role="group" aria-labelledby="q-description" data-field="description"><button type="button" class="opt" data-value="yes" aria-pressed="false">Yes</button><button type="button" class="opt" data-value="no" aria-pressed="false">No</button></div></div><div class="q" id="row-brandStoryCopy"><div class="q-text"><p class="q-label" id="q-brandStoryCopy">Is there a Brand Story?</p><p class="q-help">The “From the brand” banner.</p></div><div class="seg" role="group" aria-labelledby="q-brandStoryCopy" data-field="brandStoryCopy"><button type="button" class="opt" data-value="yes" aria-pressed="false">Yes</button><button type="button" class="opt" data-value="no" aria-pressed="false">No</button></div></div><div class="nav"><p class="err" id="error-2" role="alert" hidden></p><button type="button" class="btn quiet" data-back>Back</button><button type="button" class="btn solid" data-next>Continue</button></div></div></section>
+<section class="step" id="step-3"><div class="intro"><h2 tabindex="-1">Search</h2><p>Whether buyers can find it in the first place.</p></div><div class="body"><div class="q" id="row-brandInTitle"><div class="q-text"><p class="q-label" id="q-brandInTitle">Is the brand name in the title?</p></div><div class="seg" role="group" aria-labelledby="q-brandInTitle" data-field="brandInTitle"><button type="button" class="opt" data-value="yes" aria-pressed="false">Yes</button><button type="button" class="opt" data-value="no" aria-pressed="false">No</button></div></div><div class="q" id="row-keywordInTitle"><div class="q-text"><p class="q-label" id="q-keywordInTitle">Is the main search term in the title?</p><p class="q-help">The words a buyer would type to find it.</p></div><div class="seg" role="group" aria-labelledby="q-keywordInTitle" data-field="keywordInTitle"><button type="button" class="opt" data-value="yes" aria-pressed="false">Yes</button><button type="button" class="opt" data-value="no" aria-pressed="false">No</button></div></div><div class="q" id="row-keywordBullets"><div class="q-text"><p class="q-label" id="q-keywordBullets">How well do the bullets use search terms?</p><p class="q-help">1 is not at all, 5 is thoroughly.</p></div><div class="seg" role="group" aria-labelledby="q-keywordBullets" data-field="keywordBullets"><button type="button" class="opt" data-value="1" aria-pressed="false">1</button><button type="button" class="opt" data-value="2" aria-pressed="false">2</button><button type="button" class="opt" data-value="3" aria-pressed="false">3</button><button type="button" class="opt" data-value="4" aria-pressed="false">4</button><button type="button" class="opt" data-value="5" aria-pressed="false">5</button></div></div><div class="q" id="row-backendTerms"><div class="q-text"><p class="q-label" id="q-backendTerms">Are the backend search terms filled in?</p><p class="q-help">Only the account owner can see these.</p></div><div class="seg" role="group" aria-labelledby="q-backendTerms" data-field="backendTerms"><button type="button" class="opt" data-value="yes" aria-pressed="false">Yes</button><button type="button" class="opt" data-value="no" aria-pressed="false">No</button><button type="button" class="opt" data-value="unsure" aria-pressed="false">Not sure</button></div></div><div class="q" id="row-categoryAttrs"><div class="q-text"><p class="q-label" id="q-categoryAttrs">Are the category details complete?</p><p class="q-help">Size, material and so on, in Seller Central.</p></div><div class="seg" role="group" aria-labelledby="q-categoryAttrs" data-field="categoryAttrs"><button type="button" class="opt" data-value="yes" aria-pressed="false">Yes</button><button type="button" class="opt" data-value="no" aria-pressed="false">No</button><button type="button" class="opt" data-value="unsure" aria-pressed="false">Not sure</button></div></div><div class="nav"><p class="err" id="error-3" role="alert" hidden></p><button type="button" class="btn quiet" data-back>Back</button><button type="button" class="btn solid" data-next>Continue</button></div></div></section>
+<section class="step" id="step-4"><div class="intro"><h2 tabindex="-1">Compliance</h2><p>The basics Amazon checks.</p></div><div class="body"><div class="q" id="row-whiteBg"><div class="q-text"><p class="q-label" id="q-whiteBg">Is the main image on pure white?</p></div><div class="seg" role="group" aria-labelledby="q-whiteBg" data-field="whiteBg"><button type="button" class="opt" data-value="yes" aria-pressed="false">Yes</button><button type="button" class="opt" data-value="no" aria-pressed="false">No</button></div></div><div class="q" id="row-imageRes"><div class="q-text"><p class="q-label" id="q-imageRes">Are all images at least 1000 pixels wide and tall?</p></div><div class="seg" role="group" aria-labelledby="q-imageRes" data-field="imageRes"><button type="button" class="opt" data-value="yes" aria-pressed="false">Yes</button><button type="button" class="opt" data-value="no" aria-pressed="false">No</button></div></div><div class="q" id="row-variations"><div class="q-text"><p class="q-label" id="q-variations">Are sizes or colours linked as variations?</p></div><div class="seg" role="group" aria-labelledby="q-variations" data-field="variations"><button type="button" class="opt" data-value="yes" aria-pressed="false">Yes</button><button type="button" class="opt" data-value="no" aria-pressed="false">No</button><button type="button" class="opt" data-value="na" aria-pressed="false">Only one version</button></div></div><div class="q" id="row-reviewCount"><div class="q-text"><p class="q-label" id="q-reviewCount">How many reviews?</p></div><div class="seg" role="group" aria-labelledby="q-reviewCount" data-field="reviewCount"><button type="button" class="opt" data-value="0to10" aria-pressed="false">0 to 10</button><button type="button" class="opt" data-value="11to100" aria-pressed="false">11 to 100</button><button type="button" class="opt" data-value="101to1000" aria-pressed="false">101 to 1,000</button><button type="button" class="opt" data-value="1000plus" aria-pressed="false">Over 1,000</button></div></div><div class="nav"><p class="err" id="error-4" role="alert" hidden></p><button type="button" class="btn quiet" data-back>Back</button><button type="button" class="btn solid" data-next>See the score</button></div></div></section>
 
-  <!-- HERO -->
-  <header>
-    <div class="hero">
-      <img class="wordmark-img" src="NEWLOGO.png" alt="Shelvd" />
-      <div class="tagline">what great looks like, and why it works</div>
-      <h1 class="hero-heading">Get your Shelvd Score</h1>
-      <p class="hero-sub">Your listing gets one shot to convert. Find out if it's shelf-worthy — or getting shelved.</p>
-    </div>
-  </header>
-
-  <!-- PROGRESS (5 steps) -->
-  <div class="progress-wrap" id="progressWrap">
-    <div class="progress-steps">
-      <div class="progress-step active" id="prog-0"><div class="step-dot">1</div><div class="step-label">Category</div></div>
-      <div class="progress-step"        id="prog-1"><div class="step-dot">2</div><div class="step-label">Visual</div></div>
-      <div class="progress-step"        id="prog-2"><div class="step-dot">3</div><div class="step-label">Copy</div></div>
-      <div class="progress-step"        id="prog-3"><div class="step-dot">4</div><div class="step-label">SEO</div></div>
-      <div class="progress-step"        id="prog-4"><div class="step-dot">5</div><div class="step-label">Technical</div></div>
-    </div>
   </div>
-
-  <main>
-    <!-- FORM -->
-    <div class="form-wrap container" id="formWrap">
-      <div class="form-card">
-
-        <!-- STEP 0: Category -->
-        <div class="form-step active" id="step-0">
-          <h2 class="step-heading">What are you selling?</h2>
-          <p class="step-desc">Then four quick sections. Takes about two minutes.</p>
-          <div class="step-error" id="error-0">Please select a category before continuing.</div>
-          <div class="field">
-            <label for="category">What category is your product in?</label>
-            <select id="category">
-              <option value="">— Select your category —</option>
-              <option value="supplements">Supplements &amp; Vitamins</option>
-              <option value="beauty">Beauty &amp; Skincare</option>
-              <option value="health">Health &amp; Household</option>
-              <option value="kitchen">Kitchen &amp; Home</option>
-              <option value="baby">Baby Products</option>
-              <option value="pet">Pet Supplies</option>
-              <option value="electronics">Electronics &amp; Accessories</option>
-              <option value="sports">Sports &amp; Fitness</option>
-              <option value="outdoor">Outdoor &amp; Garden</option>
-              <option value="food">Food &amp; Grocery</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="productName">Product name (optional, shows on your score card)</label>
-            <input type="text" id="productName" maxlength="60" autocomplete="off" style="width:100%;background:var(--surface-2);border:1.5px solid var(--border);border-radius:var(--r-sm);color:var(--text);font-family:var(--font-ui);font-size:15px;padding:12px 14px;" />
-          </div>
-          <div class="form-nav">
-            <span></span>
-            <button class="btn btn-primary" onclick="nextStep(0)">Next: Visual Quality →</button>
-          </div>
-        </div>
-
-        <!-- STEP 1: Visual Quality -->
-        <div class="form-step" id="step-1">
-          <h2 class="step-heading">Visual Quality</h2>
-          <p class="step-desc">First impressions are visual. Let's see what yours looks like.</p>
-          <div class="step-error" id="error-1">Please answer all questions before continuing.</div>
-          <div class="field">
-            <label for="imageCount">How many images does your listing have?</label>
-            <div class="number-stepper">
-              <button class="stepper-btn" type="button" onclick="stepperChange('imageCount',-1)">-</button>
-              <input class="stepper-input" type="number" id="imageCount" min="0" max="9" value="" placeholder="0" />
-              <button class="stepper-btn" type="button" onclick="stepperChange('imageCount',1)">+</button>
-            </div>
-          </div>
-          <div class="field">
-            <label>Do you have lifestyle images showing the product in use?</label>
-            <div class="toggle-group" data-field="lifestyle">
-              <button class="toggle-btn" data-value="yes" onclick="selectToggle(this)">Yes</button>
-              <button class="toggle-btn" data-value="no"  onclick="selectToggle(this)">No</button>
-            </div>
-          </div>
-          <div class="field">
-            <label>Do you have infographic images with text overlays?</label>
-            <div class="toggle-group" data-field="infographic">
-              <button class="toggle-btn" data-value="yes" onclick="selectToggle(this)">Yes</button>
-              <button class="toggle-btn" data-value="no"  onclick="selectToggle(this)">No</button>
-            </div>
-          </div>
-          <div class="field">
-            <label>Do you have A+ Content (Enhanced Brand Content)?</label>
-            <div class="toggle-group" data-field="aplusVisual">
-              <button class="toggle-btn" data-value="yes" onclick="selectToggle(this)">Yes</button>
-              <button class="toggle-btn" data-value="no"  onclick="selectToggle(this)">No</button>
-            </div>
-          </div>
-          <div class="field">
-            <label>Do you have at least one product video?</label>
-            <div class="toggle-group" data-field="video">
-              <button class="toggle-btn" data-value="yes" onclick="selectToggle(this)">Yes</button>
-              <button class="toggle-btn" data-value="no"  onclick="selectToggle(this)">No</button>
-            </div>
-          </div>
-          <div class="form-nav">
-            <button class="btn btn-ghost" onclick="prevStep(1)">← Back</button>
-            <button class="btn btn-primary" onclick="nextStep(1)">Next: Copywriting →</button>
-          </div>
-        </div>
-
-        <!-- STEP 2: Copywriting -->
-        <div class="form-step" id="step-2">
-          <h2 class="step-heading">Copywriting</h2>
-          <p class="step-desc">Words sell. Let's check if yours are earning their spot.</p>
-          <div class="step-error" id="error-2">Please answer all questions before continuing.</div>
-          <div class="field">
-            <label for="titleLength">How long is your product title?</label>
-            <select id="titleLength">
-              <option value="">— Select —</option>
-              <option value="under40">Under 40 characters</option>
-              <option value="40to75">40 to 75 characters</option>
-              <option value="76to150">76 to 150 characters</option>
-              <option value="over150">Over 150 characters</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="bulletCount">How many bullet points do you have?</label>
-            <div class="number-stepper">
-              <button class="stepper-btn" type="button" onclick="stepperChange('bulletCount',-1)">-</button>
-              <input class="stepper-input" type="number" id="bulletCount" min="0" max="5" value="" placeholder="0" />
-              <button class="stepper-btn" type="button" onclick="stepperChange('bulletCount',1)">+</button>
-            </div>
-          </div>
-          <div class="field">
-            <label for="bulletLength">How long are your bullet points on average?</label>
-            <select id="bulletLength">
-              <option value="">— Select —</option>
-              <option value="short">Short — under 100 chars</option>
-              <option value="medium">Medium — 100–250 chars</option>
-              <option value="long">Long — over 250 chars</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Do you have a Brand Story section?</label>
-            <div class="toggle-group" data-field="brandStoryCopy">
-              <button class="toggle-btn" data-value="yes" onclick="selectToggle(this)">Yes</button>
-              <button class="toggle-btn" data-value="no"  onclick="selectToggle(this)">No</button>
-            </div>
-          </div>
-          <div class="field">
-            <label>Do you have a product description?</label>
-            <div class="toggle-group" data-field="description">
-              <button class="toggle-btn" data-value="yes" onclick="selectToggle(this)">Yes</button>
-              <button class="toggle-btn" data-value="no"  onclick="selectToggle(this)">No</button>
-            </div>
-          </div>
-          <div class="form-nav">
-            <button class="btn btn-ghost" onclick="prevStep(2)">← Back</button>
-            <button class="btn btn-primary" onclick="nextStep(2)">Next: SEO →</button>
-          </div>
-        </div>
-
-        <!-- STEP 3: SEO -->
-        <div class="form-step" id="step-3">
-          <h2 class="step-heading">SEO</h2>
-          <p class="step-desc">Invisible to shoppers, critical for search. The backend matters.</p>
-          <div class="step-error" id="error-3">Please answer all questions before continuing.</div>
-          <div class="field">
-            <label>Does your title include your brand name?</label>
-            <div class="toggle-group" data-field="brandInTitle">
-              <button class="toggle-btn" data-value="yes" onclick="selectToggle(this)">Yes</button>
-              <button class="toggle-btn" data-value="no"  onclick="selectToggle(this)">No</button>
-            </div>
-          </div>
-          <div class="field">
-            <label>Does your title include your main search keyword?</label>
-            <div class="toggle-group" data-field="keywordInTitle">
-              <button class="toggle-btn" data-value="yes" onclick="selectToggle(this)">Yes</button>
-              <button class="toggle-btn" data-value="no"  onclick="selectToggle(this)">No</button>
-            </div>
-          </div>
-          <div class="field">
-            <label for="keywordBullets">Do your bullet points naturally include relevant keywords?</label>
-            <div class="slider-wrap">
-              <div class="slider-row">
-                <input type="range" id="keywordBullets" min="1" max="5" value="3"
-                  oninput="document.getElementById('kbVal').textContent=this.value" />
-                <span class="slider-value" id="kbVal">3</span>
-              </div>
-              <div class="slider-labels"><span>Not at all</span><span>Thoroughly</span></div>
-            </div>
-          </div>
-          <div class="field">
-            <label>Have you filled in backend search terms?</label>
-            <div class="toggle-group" data-field="backendTerms">
-              <button class="toggle-btn" data-value="yes"    onclick="selectToggle(this)">Yes</button>
-              <button class="toggle-btn" data-value="no"     onclick="selectToggle(this)">No</button>
-              <button class="toggle-btn" data-value="unsure" onclick="selectToggle(this)">Unsure</button>
-            </div>
-          </div>
-          <div class="field">
-            <label>Have you completed all category-specific attributes?</label>
-            <div class="toggle-group" data-field="categoryAttrs">
-              <button class="toggle-btn" data-value="yes" onclick="selectToggle(this)">Yes</button>
-              <button class="toggle-btn" data-value="no"  onclick="selectToggle(this)">No</button>
-              <button class="toggle-btn" data-value="unsure" onclick="selectToggle(this)">Unsure</button>
-            </div>
-          </div>
-          <div class="form-nav">
-            <button class="btn btn-ghost" onclick="prevStep(3)">← Back</button>
-            <button class="btn btn-primary" onclick="nextStep(3)">Next: Technical →</button>
-          </div>
-        </div>
-
-        <!-- STEP 4: Technical Compliance -->
-        <div class="form-step" id="step-4">
-          <h2 class="step-heading">Technical Compliance</h2>
-          <p class="step-desc">The checklist Amazon cares about — even if shoppers don't.</p>
-          <div class="step-error" id="error-4">Please answer all questions before continuing.</div>
-          <div class="field">
-            <label>Is your main image on a pure white background?</label>
-            <div class="toggle-group" data-field="whiteBg">
-              <button class="toggle-btn" data-value="yes" onclick="selectToggle(this)">Yes</button>
-              <button class="toggle-btn" data-value="no"  onclick="selectToggle(this)">No</button>
-            </div>
-          </div>
-          <div class="field">
-            <label>Are all images at least 1000×1000 pixels?</label>
-            <div class="toggle-group" data-field="imageRes">
-              <button class="toggle-btn" data-value="yes" onclick="selectToggle(this)">Yes</button>
-              <button class="toggle-btn" data-value="no"  onclick="selectToggle(this)">No</button>
-            </div>
-          </div>
-          <div class="field">
-            <label>Does your listing have linked product variations?</label>
-            <div class="toggle-group" data-field="variations">
-              <button class="toggle-btn" data-value="yes" onclick="selectToggle(this)">Yes</button>
-              <button class="toggle-btn" data-value="no"  onclick="selectToggle(this)">No</button>
-              <button class="toggle-btn" data-value="na"  onclick="selectToggle(this)">Not applicable</button>
-            </div>
-          </div>
-          <div class="field">
-            <label for="reviewCount">How many reviews does your product have?</label>
-            <select id="reviewCount">
-              <option value="">— Select —</option>
-              <option value="0to10">0–10 reviews</option>
-              <option value="11to100">11–100 reviews</option>
-              <option value="101to1000">101–1,000 reviews</option>
-              <option value="1000plus">1,000+ reviews</option>
-            </select>
-          </div>
-          <div class="form-nav">
-            <button class="btn btn-ghost" onclick="prevStep(4)">← Back</button>
-            <button class="btn btn-primary" onclick="submitForm()">Get my score →</button>
-          </div>
-        </div>
-
-      </div><!-- /form-card -->
-    </div><!-- /formWrap -->
-
-    <!-- RESULTS -->
-    <div class="results-wrap container" id="resultsWrap">
-
-      <!-- 1. Score badge -->
-      <div class="reveal-section" id="sectionBadge">
-        <div class="score-badge-wrap">
-          <div class="score-badge" id="scoreBadge">
-            <span class="score-number" id="scoreNumber">—</span>
-            <span class="score-denom">/100</span>
-          </div>
-          <div class="score-tier" id="scoreTier">—</div>
-          <div class="score-tier-sub" id="scoreTierSub">—</div>
-        </div>
-      </div>
-
-      <!-- 3. Email gate -->
-      <!-- 3. Wins — FREE tier, shown before gate -->
-      <div class="reveal-section" id="sectionWins">
-        <div class="wins-card">
-          <div class="wins-heading">Your biggest wins</div>
-          <div class="wins-list" id="winsList"></div>
-        </div>
-      </div>
-
-      <!-- 4. Payment gate -->
-      <div class="reveal-section" id="sectionPayGate">
-        <div class="pay-gate-card">
-          <div class="pay-gate-heading">Unlock your full Shelvd Report</div>
-          <div class="pay-gate-sub">Get your complete pillar breakdown, specific recommendations ranked by impact, and a downloadable PDF report you can share with your team or agency.</div>
-          <ul class="pay-gate-features">
-            <li>✓ Pillar-by-pillar score breakdown</li>
-            <li>✓ Personalized recommendations for your category</li>
-            <li>✓ Downloadable PDF report</li>
-            <li>✓ Shareable score card image</li>
-            <li>✓ Shelf-worthy badge (if you qualify)</li>
-          </ul>
-          <div class="pay-gate-price">$4.99 — one listing, full report</div>
-          <a class="btn btn-pay" href="#" data-stripe onclick="prepareStripeRedirect()">Get my full report →</a>
-          <div class="pay-gate-stripe">Powered by Stripe. Secure payment.</div>
-          <button class="skip-pay-link" onclick="unlockSkip()">Skip — just show me the basics</button>
-        </div>
-      </div>
-
-      <!-- 6. Pillar bars — shared between paid and free paths -->
-      <div class="reveal-section" id="sectionPillars">
-        <div class="pillars-card">
-          <div class="pillars-heading">Score breakdown</div>
-          <div class="pillar-row" id="pillarRow0">
-            <div class="pillar-meta"><span class="pillar-name">Visual Quality</span><span class="pillar-score-label" id="pillar-visual-score">—/25</span></div>
-            <div class="pillar-bar-track"><div class="pillar-bar-fill" id="pillar-visual-bar"></div></div>
-          </div>
-          <div class="pillar-row" id="pillarRow1">
-            <div class="pillar-meta"><span class="pillar-name">Copywriting</span><span class="pillar-score-label" id="pillar-copy-score">—/25</span></div>
-            <div class="pillar-bar-track"><div class="pillar-bar-fill" id="pillar-copy-bar"></div></div>
-          </div>
-          <div class="pillar-row" id="pillarRow2">
-            <div class="pillar-meta"><span class="pillar-name">SEO</span><span class="pillar-score-label" id="pillar-seo-score">—/25</span></div>
-            <div class="pillar-bar-track"><div class="pillar-bar-fill" id="pillar-seo-bar"></div></div>
-          </div>
-          <div class="pillar-row" id="pillarRow3">
-            <div class="pillar-meta"><span class="pillar-name">Technical Compliance</span><span class="pillar-score-label" id="pillar-tech-score">—/25</span></div>
-            <div class="pillar-bar-track"><div class="pillar-bar-fill" id="pillar-tech-bar"></div></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 7. Free-only notice (shown after Skip, hidden in paid path) -->
-      <div id="freeOnlyNotice" style="display:none">
-        <div class="reveal-section" id="sectionFreeNotice">
-          <div class="free-notice">
-            <span class="free-notice-text">Recommendations and PDF report are in the full report.</span>
-            <a class="free-notice-link" href="#" data-stripe onclick="prepareStripeRedirect()">Unlock for $4.99 →</a>
-          </div>
-          <div class="free-actions">
-            <button class="btn btn-outline" onclick="resetForm()">Score another listing</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 8. Full paid results -->
-      <div id="fullResults">
-
-        <!-- Recommendations -->
-        <div class="reveal-section" id="sectionRecs">
-          <div class="recs-heading">Your Recommendations</div>
-          <div id="recsList"></div>
-        </div>
-
-        <!-- Shelf-worthy badge (shown only if score >= 80) -->
-        <div class="reveal-section hidden" id="sectionShelfBadge">
-          <div class="shelf-badge-card">
-            <div class="shelf-badge-heading">🏅 You earned the Shelf-worthy badge</div>
-            <div class="shelf-badge-sub">Your listing scored 80 or more.</div>
-            <div class="shelf-badge-preview">
-              <img class="shelf-badge-preview-img" src="NEWLOGO.png" alt="Shelvd" />
-              <div>
-                <div class="shelf-badge-preview-score" id="badgeScorePreview">—</div>
-                <div class="shelf-badge-preview-label">Shelvd Score</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Actions -->
-        <div class="reveal-section" id="sectionActions">
-          <div class="results-actions">
-            <button class="btn btn-share" onclick="shareScore()">Share your score</button>
-            <button class="btn btn-download" onclick="downloadScoreCard()">Download score card</button>
-            <button class="btn btn-pdf" onclick="downloadPDF()">Download PDF report</button>
-            <span class="copy-feedback" id="copyFeedback">✓ Copied to clipboard</span>
-            <button class="btn btn-outline" onclick="resetForm()">Score another listing</button>
-          </div>
-        </div>
-
-      </div><!-- /fullResults -->
-    </div><!-- /resultsWrap -->
-  </main>
-
-  <!-- FOOTER -->
-  <footer>
-    <p class="footer-text">Shelvd — What great looks like, and why it works.</p>
-  </footer>
-
-  <script>
-    /* ════════════════════════════════════════════════════════════════════════
-       STATE
-    ════════════════════════════════════════════════════════════════════════ */
-    let currentStep = 0;
-    const answers  = {};
-    let lastScore   = null;
-    let lastResults = null;
-    let paidAccess  = false;   // set true when returning from Stripe with ?paid=1
-
-    // Paste a real Stripe payment link here to switch the paywall on.
-    // While it is empty the full report is free and no payment button shows.
-    const STRIPE_LINK = '';
-
-    /* ════════════════════════════════════════════════════════════════════════
-       CATEGORIES
-    ════════════════════════════════════════════════════════════════════════ */
-    const CATEGORIES = {
-      supplements:  { label: 'Supplements & Vitamins' },
-      beauty:       { label: 'Beauty & Skincare' },
-      health:       { label: 'Health & Household' },
-      kitchen:      { label: 'Kitchen & Home' },
-      baby:         { label: 'Baby Products' },
-      pet:          { label: 'Pet Supplies' },
-      electronics:  { label: 'Electronics & Accessories' },
-      sports:       { label: 'Sports & Fitness' },
-      outdoor:      { label: 'Outdoor & Garden' },
-      food:         { label: 'Food & Grocery' },
-      other:        { label: 'Other' },
-    };
-
-    /* ════════════════════════════════════════════════════════════════════════
-       VALIDATION — which fields are required per step (0-indexed)
-    ════════════════════════════════════════════════════════════════════════ */
-    const STEP_FIELDS = [
-      ['category'],                                                               // 0
-      ['imageCount','lifestyle','infographic','aplusVisual','video'],             // 1
-      ['titleLength','bulletCount','bulletLength','brandStoryCopy','description'],// 2
-      ['brandInTitle','keywordInTitle','backendTerms','categoryAttrs'],           // 3
-      ['whiteBg','imageRes','variations','reviewCount'], // 4
-    ];
-
-    /* ── Collect all DOM inputs, then validate required fields for step ── */
-    function collectAndValidate(stepIndex) {
-      const cat = document.getElementById('category');
-      if (cat && cat.value) answers.category = cat.value; else delete answers.category;
-
-      ['imageCount','bulletCount'].forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const n = parseInt(el.value, 10);
-        if (isNaN(n)) { delete answers[id]; return; }
-        // Keep typed numbers inside the allowed range
-        answers[id] = Math.min(parseInt(el.max, 10), Math.max(parseInt(el.min, 10), n));
-        el.value = answers[id];
-      });
-
-      ['titleLength','bulletLength','reviewCount'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el && el.value) answers[id] = el.value; else delete answers[id];
-      });
-
-      const slider = document.getElementById('keywordBullets');
-      if (slider) answers.keywordBullets = parseInt(slider.value, 10);
-
-      for (const field of STEP_FIELDS[stepIndex]) {
-        const v = answers[field];
-        if (v === undefined || v === null || v === '') return false;
-      }
-      return true;
-    }
-
-    /* ════════════════════════════════════════════════════════════════════════
-       FORM CONTROLS
-    ════════════════════════════════════════════════════════════════════════ */
-    function stepperChange(id, delta) {
-      const el  = document.getElementById(id);
-      const min = parseInt(el.min, 10);
-      const max = parseInt(el.max, 10);
-      const cur = el.value === '' ? (delta > 0 ? min : min + 1) : parseInt(el.value, 10);
-      el.value  = Math.min(max, Math.max(min, cur + delta));
-      answers[id] = parseInt(el.value, 10);
-    }
-
-    function selectToggle(btn) {
-      const group = btn.closest('.toggle-group');
-      group.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('selected'));
-      btn.classList.add('selected');
-      answers[group.dataset.field] = btn.dataset.value;
-    }
-
-    /* ════════════════════════════════════════════════════════════════════════
-       NAVIGATION
-    ════════════════════════════════════════════════════════════════════════ */
-    function nextStep(from) {
-      if (!collectAndValidate(from)) {
-        document.getElementById(`error-${from}`).classList.add('visible');
-        return;
-      }
-      document.getElementById(`error-${from}`).classList.remove('visible');
-      document.getElementById(`step-${from}`).classList.remove('active');
-      const prog = document.getElementById(`prog-${from}`);
-      prog.classList.remove('active');
-      prog.classList.add('completed');
-      prog.querySelector('.step-dot').textContent = '✓';
-      currentStep = from + 1;
-      document.getElementById(`step-${currentStep}`).classList.add('active');
-      document.getElementById(`prog-${currentStep}`).classList.add('active');
-      document.getElementById('formWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function prevStep(from) {
-      document.getElementById(`step-${from}`).classList.remove('active');
-      document.getElementById(`prog-${from}`).classList.remove('active');
-      currentStep = from - 1;
-      document.getElementById(`step-${currentStep}`).classList.add('active');
-      const prev = document.getElementById(`prog-${currentStep}`);
-      prev.classList.remove('completed');
-      prev.classList.add('active');
-      prev.querySelector('.step-dot').textContent = currentStep + 1;
-      document.getElementById('formWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    /* ════════════════════════════════════════════════════════════════════════
-       SCORING ENGINE
-    ════════════════════════════════════════════════════════════════════════ */
-    function scoreVisual(a) {
-      let s = 0, items = [];
-      const imgPts = a.imageCount >= 7 ? 8 : a.imageCount >= 4 ? 5 : a.imageCount >= 1 ? 2 : 0;
-      s += imgPts; items.push({ key:'imageCount', label:'Image gallery (7–9 images)', pts:imgPts, max:8 });
-      const lPts = a.lifestyle==='yes'?4:0;   s+=lPts; items.push({key:'lifestyle',   label:'Lifestyle images',  pts:lPts, max:4});
-      const iPts = a.infographic==='yes'?4:0; s+=iPts; items.push({key:'infographic', label:'Infographic images',pts:iPts, max:4});
-      const aPts = a.aplusVisual==='yes'?5:0; s+=aPts; items.push({key:'aplusVisual', label:'A+ Content',        pts:aPts, max:5});
-      const vPts = a.video==='yes'?4:0;       s+=vPts; items.push({key:'video',       label:'Product video',     pts:vPts, max:4});
-      return { score:s, items };
-    }
-
-    function scoreCopy(a) {
-      let s = 0, items = [];
-      const tMap = {under40:3,'40to75':5,'76to150':2,over150:0};
-      const tPts = tMap[a.titleLength]||0;  s+=tPts; items.push({key:'titleLength',   label:'Title length',         pts:tPts, max:5});
-      const bc   = a.bulletCount;
-      const bcPts= bc>=5?6:bc===4?4:bc>=1?2:0; s+=bcPts; items.push({key:'bulletCount',label:'Bullet count',         pts:bcPts,max:6});
-      const blMap= {short:2,medium:5,long:3};
-      const blPts= blMap[a.bulletLength]||0; s+=blPts; items.push({key:'bulletLength', label:'Bullet length',        pts:blPts,max:5});
-      const bsPts= a.brandStoryCopy==='yes'?4:0; s+=bsPts; items.push({key:'brandStoryCopy',label:'Brand Story section',pts:bsPts,max:4});
-      const dPts = a.description==='yes'?5:0; s+=dPts; items.push({key:'description',  label:'Product description',  pts:dPts, max:5});
-      return { score:s, items };
-    }
-
-    function scoreSEO(a) {
-      let s = 0, items = [];
-      const biPts = a.brandInTitle==='yes'?5:0;   s+=biPts; items.push({key:'brandInTitle',  label:'Brand name in title',     pts:biPts,max:5});
-      const kiPts = a.keywordInTitle==='yes'?5:0; s+=kiPts; items.push({key:'keywordInTitle',label:'Main keyword in title',   pts:kiPts,max:5});
-      const kbPts = parseInt(a.keywordBullets,10)||3; s+=kbPts; items.push({key:'keywordBullets',label:'Keywords in bullets',pts:kbPts,max:5});
-      const btMap = {yes:5,no:0,unsure:2};
-      const btPts = btMap[a.backendTerms]||0; s+=btPts; items.push({key:'backendTerms',  label:'Backend search terms',    pts:btPts,max:5});
-      const caPts = a.categoryAttrs==='yes'?5:a.categoryAttrs==='unsure'?2:0; s+=caPts; items.push({key:'categoryAttrs',label:'Category attributes',   pts:caPts,max:5});
-      return { score:s, items };
-    }
-
-    function scoreTech(a) {
-      let s = 0, items = [];
-      const wPts  = a.whiteBg==='yes'?5:0;         s+=wPts;  items.push({key:'whiteBg',       label:'White background hero',     pts:wPts, max:5});
-      const rPts  = a.imageRes==='yes'?5:0;         s+=rPts;  items.push({key:'imageRes',       label:'Images 1000px+',            pts:rPts, max:5});
-      const apPts = a.aplusTech==='yes'?5:0;        s+=apPts; items.push({key:'aplusTech',      label:'A+ / Enhanced Brand Content',pts:apPts,max:5});
-      const bsPts = a.brandStoryTech==='yes'?5:0;   s+=bsPts; items.push({key:'brandStoryTech', label:'Brand Story module',        pts:bsPts,max:5});
-      const varMap= {yes:3,no:0,na:3};
-      const vPts  = varMap[a.variations]||0;        s+=vPts;  items.push({key:'variations',     label:'Product variations',        pts:vPts, max:3});
-      const revMap= {'0to10':0,'11to100':1,'101to1000':2,'1000plus':2};
-      const revPts= revMap[a.reviewCount]||0;       s+=revPts;items.push({key:'reviewCount',    label:'Review count',              pts:revPts,max:2});
-      return { score:s, items };
-    }
-
-    /* ════════════════════════════════════════════════════════════════════════
-       HELPERS
-    ════════════════════════════════════════════════════════════════════════ */
-    function scoreHex(score, max) {
-      const p = (score/max)*100;
-      return p>=80 ? '#4ADE80' : p>=50 ? '#FBBF24' : '#F87171';
-    }
-    function pillarHex(score) {
-      return score>=20 ? '#4ADE80' : score>=13 ? '#FBBF24' : '#F87171';
-    }
-
-    /* ════════════════════════════════════════════════════════════════════════
-       WINS BUILDER — specific trophy messages
-    ════════════════════════════════════════════════════════════════════════ */
-    function buildWins(a) {
-      const w = [];
-      if (a.imageCount >= 7)           w.push("🏆 Full image gallery — you're maximizing every visual slot.");
-      if (a.lifestyle === 'yes')        w.push("🏆 Lifestyle photography — you're selling the experience, not just the product.");
-      if (a.infographic === 'yes')      w.push("🏆 Infographic images — your listing educates while it sells.");
-      if (a.aplusVisual === 'yes' ||
-          a.aplusTech   === 'yes')      w.push("🏆 A+ Content present — you're using one of the strongest conversion tools available.");
-      if (a.video === 'yes')            w.push("🏆 Video content — you're ahead of most competitors who still skip this.");
-      if (a.titleLength === '40to75')   w.push("🏆 Title is inside Amazon's 75 character limit.");
-      if (a.bulletCount >= 5)           w.push("🏆 All 5 bullets used — maximum real estate, maximum impact.");
-      if (a.brandStoryCopy === 'yes')   w.push("🏆 Brand Story active — you're building trust beyond the product.");
-      if (a.backendTerms === 'yes')     w.push("🏆 Backend search terms filled — your invisible SEO layer is working.");
-      if (a.whiteBg === 'yes')          w.push("🏆 Clean white hero image — compliant and conversion-optimized.");
-      if (a.reviewCount === '1000plus') w.push("🏆 Strong social proof — your review count is a competitive moat.");
-      return w;
-    }
-
-    /* ════════════════════════════════════════════════════════════════════════
-       RECOMMENDATIONS BUILDER — ordered by impact (visual → copy → seo → tech)
-    ════════════════════════════════════════════════════════════════════════ */
-    function buildRecs(a) {
-      const recs = [];
-
-      /* — Visual — */
-      if (a.imageCount < 4)
-        recs.push({ emoji:'📸', issue:'Low image count', action:'Add more images. Aim for at least 7. Shoot: hero on white, 2 lifestyle shots, 2 infographics, 1 scale reference, 1 packaging shot.', why:"Empty slots are questions you left unanswered." });
-      if (a.imageCount >= 4 && a.imageCount < 7)
-        recs.push({ emoji:'📸', issue:'Room for more images', action:'You have a decent start. Take the gallery to at least 7 with shots that answer new questions, such as scale, close-up detail or what is in the box.', why:'Empty slots are questions you left unanswered.' });
-      if (a.lifestyle === 'no')
-        recs.push({ emoji:'🏠', issue:'No lifestyle images', action:'Show your product being used by a real person in a real setting. This builds emotional connection and helps buyers visualize ownership.', why:'Buyers need to picture the size, setting and use.' });
-      if (a.infographic === 'no')
-        recs.push({ emoji:'📊', issue:'No infographic images', action:'Use text overlays to call out key features, dimensions, or ingredients. These are the images that answer questions before they\'re asked.', why:'They answer the questions that stop people buying.' });
-      if (a.aplusVisual === 'no')
-        recs.push({ emoji:'✨', issue:'No A+ Content', action:'Add A+ modules: a banner, feature close-ups and a comparison chart of your own range. You need Brand Registry.', why:'It is free for brand owners and fills the space where buyers go for detail.' });
-      if (a.video === 'no')
-        recs.push({ emoji:'🎬', issue:'No product video', action:'Even a simple 30 second video of the product in use helps buyers see how it works.', why:'Video shows scale and use in a way stills can\'t.' });
-
-      /* — Copywriting — */
-      if (a.titleLength === 'under40')
-        recs.push({ emoji:'📝', issue:'Title has room to spare', action:'You have up to 75 characters. Use them for brand, main keyword, and the one detail that sets the product apart, such as size or quantity.', why:'A very short title leaves out words buyers search for.' });
-      if (a.titleLength === '76to150' || a.titleLength === 'over150')
-        recs.push({ emoji:'✂️', issue:'Title is over 75 characters', action:'Cut it to 75 characters including spaces, and move the extra detail into the Item Highlights field (up to 125 characters).', why:'Since 27 July 2026 Amazon limits titles to 75 characters outside media, and may rewrite longer ones for you.' });
-      if (a.bulletCount < 5)
-        recs.push({ emoji:'🔹', issue:'Not enough bullet points', action:'Amazon allows 5 — use all of them. Start each with a short header and a colon, then explain it in plain sentence case.', why:'Bullet points are the first thing buyers read after the title and images.' });
-      if (a.bulletLength === 'short')
-        recs.push({ emoji:'📏', issue:'Bullet points too short', action:'Expand each one to 150–250 characters. Lead with the benefit, follow with the feature, close with the proof.', why:'Thin bullets signal a low-effort listing and fail to address buyer objections.' });
-      if (a.bulletLength === 'long')
-        recs.push({ emoji:'📏', issue:'Bullet points too long', action:'Dense text walls get skimmed. Keep each bullet to 150–250 characters — scannable but substantive.', why:'Buyers scan, they don\'t read. Overly long bullets lose people before the CTA.' });
-      if (a.brandStoryCopy === 'no')
-        recs.push({ emoji:'📖', issue:'No Brand Story section', action:"This is free real estate to tell your brand's origin, values, and mission. It builds trust and differentiates you from white-label competitors.", why:"Brand Story is one of the few places on Amazon where you can actually tell a story." });
-      if (a.description === 'no')
-        recs.push({ emoji:'📄', issue:'No product description', action: "Even though A+ content often replaces it, the description field still feeds Amazon's search algorithm. Don't leave it empty.", why: "Empty fields are ranking signals you're giving away for free." });
-
-      /* — SEO — */
-      if (a.brandInTitle === 'no')
-        recs.push({ emoji:'🏷️', issue:'Brand name missing from title', action:"Add your brand name to the title. It builds recognition and captures branded search traffic. Place it at the start.", why:"Branded search traffic converts at a higher rate than generic keyword traffic." });
-      if (a.keywordInTitle === 'no')
-        recs.push({ emoji:'🔍', issue:'Primary keyword missing from title', action:"This is the single most important ranking factor for Amazon search. If buyers search for it, it needs to be in your title.", why:"Amazon's A9 algorithm weights title keywords heavily for initial ranking." });
-      if ((parseInt(a.keywordBullets,10)||3) <= 2)
-        recs.push({ emoji:'🔎', issue:'Low keyword usage in bullets', action:"Work more keywords into your bullet points naturally. Each bullet is an opportunity to rank for long-tail search terms. Don't stuff — write for humans first.", why:"Bullet keywords are indexed by Amazon and contribute to long-tail ranking." });
-      if (a.backendTerms === 'no')
-        recs.push({ emoji:'⚙️', issue:'Backend search terms empty', action:'Fill these in via Seller Central. These are invisible to shoppers but critical for search ranking. Use all 250 bytes — include misspellings, synonyms, and Spanish translations.', why:"Backend terms are a direct ranking input Amazon never shows to competitors." });
-      if (a.backendTerms === 'unsure')
-        recs.push({ emoji:'⚙️', issue:'Backend search terms — not sure', action:"Check Seller Central → Edit Listing → Keywords tab. If this field is empty, fill it with words buyers use that aren't already in your copy.", why:"These can't be seen from the public listing, so only the account owner can check." });
-      if (a.categoryAttrs === 'unsure')
-        recs.push({ emoji:'📋', issue:'Category attributes: worth checking', action:'Open the listing in Seller Central and check that size, material and the other category fields are filled in.', why:'Shoppers filter by these fields.' });
-      if (a.categoryAttrs === 'no')
-        recs.push({ emoji:'📋', issue:'Category attributes incomplete', action:'Complete all category-specific attributes in Seller Central. Size, material, scent, flavor — these fields power Amazon\'s filtered search.', why:"Incomplete attributes mean you're invisible in filtered results." });
-
-      /* — Technical — */
-      if (a.whiteBg === 'no')
-        recs.push({ emoji:'⬜', issue:'Main image not on white background', action:'Your main image needs a pure white background (RGB 255,255,255). Amazon requires this and may suppress listings that don\'t comply.', why:"Non-compliant hero images can be suppressed from search results entirely." });
-      if (a.imageRes === 'no')
-        recs.push({ emoji:'🔍', issue:'Images below 1000px', action:'Upgrade your images to at least 1600×1600 pixels. Images under 1000px disable the zoom function, which shoppers rely on to inspect product details.', why:"Zoom capability directly increases conversion — buyers need to see detail." });
-      if (a.variations === 'no')
-        recs.push({ emoji:'🔗', issue:'No product variations', action:'If your product comes in multiple sizes, colors, or flavors, link them as variations. Combined review counts and sales velocity across variations boost ranking.', why:"Variation consolidation is one of the highest-leverage technical moves on Amazon." });
-      if (a.reviewCount === '0to10')
-        recs.push({ emoji:'⭐', issue:'Fewer than 10 reviews', action:"Focus on getting to 15+ reviews through the Request a Review button and Amazon Vine. Never offer anything in return for a review.", why:"Buyers hesitate when there are only a few reviews." });
-      if (a.reviewCount === '11to100')
-        recs.push({ emoji:'⭐', issue:'Building review momentum', action:"You have a solid base. Focus on maintaining a 4.3+ star rating and responding to negatives quickly. Consider enrolling in Amazon Vine for a boost.", why:"Review velocity signals product-market fit to Amazon's algorithm." });
-
-      return recs;
-    }
-
-    /* ════════════════════════════════════════════════════════════════════════
-       SUBMIT FORM
-    ════════════════════════════════════════════════════════════════════════ */
-    function submitForm() {
-      if (!collectAndValidate(4)) {
-        document.getElementById('error-4').classList.add('visible');
-        return;
-      }
-      document.getElementById('error-4').classList.remove('visible');
-
-      // Mark last progress step
-      const prog4 = document.getElementById('prog-4');
-      prog4.classList.remove('active');
-      prog4.classList.add('completed');
-      prog4.querySelector('.step-dot').textContent = '✓';
-
-      // Asked once, counted in both pillars
-      answers.aplusTech      = answers.aplusVisual;
-      answers.brandStoryTech = answers.brandStoryCopy;
-
-      // Score
-      const visual = scoreVisual(answers);
-      const copy   = scoreCopy(answers);
-      const seo    = scoreSEO(answers);
-      const tech   = scoreTech(answers);
-      const total  = visual.score + copy.score + seo.score + tech.score;
-      lastScore    = total;
-
-      const cat      = CATEGORIES[answers.category] || CATEGORIES.other;
-      const scoreCol = scoreHex(total, 100);
-
-      // Tier
-      let tier, tierSub;
-      if (total >= 80) {
-        tier    = 'Shelf-worthy';
-        tierSub = 'This listing could hold its own against the best in the category. The fundamentals are locked in — now it\'s about refinement.';
-      } else if (total >= 60) {
-        tier    = 'Room to improve';
-        tierSub = 'Solid foundation, but the gaps are showing. The best listings in your category are doing things you\'re not. The good news: every fix here is actionable.';
-      } else if (total >= 50) {
-        tier    = 'Halfway there';
-        tierSub = 'The basics are part done. Most of these fixes take hours, not weeks.';
-      } else {
-        tier    = 'Needs work';
-        tierSub = 'This listing is working against itself. The product might be great — but the listing isn\'t telling that story. Start with the recommendations below.';
-      }
-
-      const product = document.getElementById('productName').value.trim();
-      lastResults = { product, total, visual, copy, seo, tech, tier, tierSub, cat, scoreCol };
-
-      // ── Populate DOM ──────────────────────────────────────────────────────
-
-      // Badge
-      const badge = document.getElementById('scoreBadge');
-      badge.style.borderColor = scoreCol;
-      badge.style.boxShadow   = `0 0 40px ${scoreCol}30`;
-      document.getElementById('scoreNumber').style.color = scoreCol;
-      document.getElementById('scoreNumber').textContent = total;
-      document.getElementById('scoreTier').textContent   = tier;
-      document.getElementById('scoreTierSub').textContent= tierSub;
-
-      // Pillar bars (pre-set widths to 0, animated after gate)
-      const pillars = [
-        { score: visual.score, scoreEl:'pillar-visual-score', barEl:'pillar-visual-bar' },
-        { score: copy.score,   scoreEl:'pillar-copy-score',   barEl:'pillar-copy-bar'   },
-        { score: seo.score,    scoreEl:'pillar-seo-score',    barEl:'pillar-seo-bar'    },
-        { score: tech.score,   scoreEl:'pillar-tech-score',   barEl:'pillar-tech-bar'   },
-      ];
-      pillars.forEach(p => {
-        document.getElementById(p.scoreEl).textContent = `${p.score}/25`;
-        const bar = document.getElementById(p.barEl);
-        bar.style.backgroundColor = pillarHex(p.score);
-        bar.style.width = '0%';
-      });
-
-      // Wins
-      const wins = buildWins(answers);
-      const wEl  = document.getElementById('winsList');
-      wEl.innerHTML = '';
-      if (wins.length === 0) {
-        wEl.innerHTML = '<div class="feedback-empty">Keep pushing — there\'s more to unlock.</div>';
-      } else {
-        wins.forEach(w => {
-          const d = document.createElement('div');
-          d.className = 'win-item';
-          d.textContent = w;
-          wEl.appendChild(d);
-        });
-      }
-
-      // Recs
-      const recs = buildRecs(answers);
-      const rEl  = document.getElementById('recsList');
-      rEl.innerHTML = '';
-      if (recs.length === 0) {
-        rEl.innerHTML = '<div class="recs-empty">Nothing obvious to fix — your listing is in great shape.</div>';
-      } else {
-        recs.forEach(r => {
-          rEl.innerHTML += `
-            <div class="rec-card">
-              <div class="rec-top">
-                <span class="rec-emoji">${r.emoji}</span>
-                <span class="rec-issue">${r.issue}</span>
-              </div>
-              <div class="rec-action">${r.action}</div>
-              <div class="rec-why">${r.why}</div>
-            </div>`;
-        });
-      }
-
-      // Shelf badge
-      if (total >= 80) {
-        document.getElementById('sectionShelfBadge').classList.remove('hidden');
-        document.getElementById('badgeScorePreview').textContent = `${total}/100`;
-      }
-
-      // ── Show results, hide form ────────────────────────────────────────────
-      document.getElementById('formWrap').classList.add('hidden');
-      document.getElementById('progressWrap').classList.add('hidden');
-      const rw = document.getElementById('resultsWrap');
-      rw.classList.add('visible');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-
-      // ── Reveal sequence ────────────────────────────────────────────────────
-      if (paidAccess || !STRIPE_LINK) {
-        // Returning from Stripe — skip gate, unlock everything
-        reveal('sectionBadge',     80);
-        reveal('sectionWins',      1200);
-        setTimeout(revealFullResults, 1800);
-      } else {
-        reveal('sectionBadge',          80);
-        reveal('sectionWins',           1200);
-        reveal('sectionPayGate',        1800);
-      }
-    }
-
-    /* ── Reveal helper ──────────────────────────────────────────────────── */
-    function reveal(id, delay) {
-      setTimeout(() => {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('shown');
-      }, delay);
-    }
-
-    /* ════════════════════════════════════════════════════════════════════════
-       PAYMENT GATE + EMAIL CAPTURE
-    ════════════════════════════════════════════════════════════════════════ */
-
-    // Save answers before Stripe redirect so we can restore on return
-    function prepareStripeRedirect() {
-      try { localStorage.setItem('shelvd_paid_answers', JSON.stringify({ ...answers, productName: document.getElementById('productName').value })); } catch(e) {}
-    }
-
-    // Skip → show pillar bars only, free-only notice, no recs/PDF/badge
-    function unlockSkip() {
-      ['sectionPayGate'].forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.style.transition = 'opacity 280ms ease';
-        el.style.opacity = '0';
-        setTimeout(() => { el.style.display = 'none'; }, 290);
-      });
-      setTimeout(() => {
-        revealPillars();
-        setTimeout(() => {
-          const fn = document.getElementById('freeOnlyNotice');
-          if (fn) fn.style.display = 'block';
-          const sn = document.getElementById('sectionFreeNotice');
-          if (sn) setTimeout(() => sn.classList.add('shown'), 40);
-        }, 1100);
-      }, 320);
-    }
-
-    // Animate pillar rows in (shared between paid + free paths)
-    function revealPillars() {
-      reveal('sectionPillars', 80);
-      const barIds  = ['pillar-visual-bar','pillar-copy-bar','pillar-seo-bar','pillar-tech-bar'];
-      const scores  = [lastResults.visual.score, lastResults.copy.score, lastResults.seo.score, lastResults.tech.score];
-      ['pillarRow0','pillarRow1','pillarRow2','pillarRow3'].forEach((id, i) => {
-        setTimeout(() => {
-          const row = document.getElementById(id);
-          if (row) row.classList.add('shown');
-          const bar = document.getElementById(barIds[i]);
-          if (bar) bar.style.width = `${(scores[i] / 25) * 100}%`;
-        }, 180 + i * 200);
-      });
-    }
-
-    // Unlock full paid results (called when paidAccess=true or from Stripe redirect)
-    function revealFullResults() {
-      // Collapse gate sections
-      ['sectionPayGate'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) { el.style.display = 'none'; }
-      });
-      const fr = document.getElementById('fullResults');
-      fr.style.display = 'block';
-      revealPillars();
-      reveal('sectionRecs',       880);
-      reveal('sectionShelfBadge', 1200);
-      reveal('sectionActions',    1450);
-    }
-
-    /* ── Stripe return — restore session after ?paid=1 redirect ─────────── */
-    document.addEventListener('DOMContentLoaded', () => {
-      if (STRIPE_LINK) document.querySelectorAll('[data-stripe]').forEach(a => { a.href = STRIPE_LINK; });
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('paid') !== '1') return;
-      try {
-        const saved = JSON.parse(localStorage.getItem('shelvd_paid_answers') || 'null');
-        if (!saved) return;
-        document.getElementById('productName').value = saved.productName || '';
-        delete saved.productName;
-        Object.assign(answers, saved);
-        // Refill the form so it matches the saved answers
-        ['category','imageCount','bulletCount','titleLength','bulletLength','reviewCount','keywordBullets'].forEach(id => {
-          const el = document.getElementById(id); if (el && saved[id] !== undefined) el.value = saved[id];
-        });
-        paidAccess = true;
-        submitForm();
-      } catch(e) {}
-    });
-
-    /* ════════════════════════════════════════════════════════════════════════
-       SHARE
-    ════════════════════════════════════════════════════════════════════════ */
-    function shareScore() {
-      const cat  = CATEGORIES[answers.category] || CATEGORIES.other;
-      const text = `I just scored my Amazon listing with Shelvd: ${lastScore}/100 (${cat.label}). How does yours stack up? → shelvd-score.vercel.app`;
-      navigator.clipboard.writeText(text).then(() => {
-        const fb = document.getElementById('copyFeedback');
-        fb.classList.add('visible');
-        setTimeout(() => fb.classList.remove('visible'), 2500);
-      }).catch(() => prompt('Copy this:', text));
-    }
-
-    /* ════════════════════════════════════════════════════════════════════════
-       CANVAS SCORE CARD — 1200×630 PNG download
-    ════════════════════════════════════════════════════════════════════════ */
-    function drawRoundRect(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + w - r, y);
-      ctx.arcTo(x + w, y,     x + w, y + r,     r);
-      ctx.lineTo(x + w, y + h - r);
-      ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
-      ctx.lineTo(x + r, y + h);
-      ctx.arcTo(x,     y + h, x,     y + h - r, r);
-      ctx.lineTo(x,     y + r);
-      ctx.arcTo(x,     y,     x + r, y,          r);
-      ctx.closePath();
-    }
-
-    function loadImg(src) {
-      return new Promise((res, rej) => {
-        const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src;
-      });
-    }
-
-    async function downloadScoreCard() {
-      const r   = lastResults;
-      if (!r) return;
-      const cat = r.cat;
-
-      await document.fonts.ready;
-
-      const W = 1200, H = 630;
-      const canvas = document.createElement('canvas');
-      canvas.width = W; canvas.height = H;
-      const ctx = canvas.getContext('2d');
-
-      // ── Background ──────────────────────────────────────────────────────────
-      ctx.fillStyle = '#0C0C0E';
-      ctx.fillRect(0, 0, W, H);
-
-      const grad = ctx.createLinearGradient(0, 0, W, H);
-      grad.addColorStop(0,   'rgba(242,195,136,0.05)');
-      grad.addColorStop(0.5, 'rgba(0,0,0,0)');
-      grad.addColorStop(1,   'rgba(242,195,136,0.04)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
-
-      // Peach border frame (1px, 30% opacity)
-      ctx.save();
-      ctx.strokeStyle = 'rgba(242,195,136,0.30)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
-      ctx.restore();
-
-      // ── LOGO — top-center, spanning full card as brand header ───────────────
-      // Target: ≥150px wide, max 58px tall (keeps it proportional for any aspect)
-      const LOGO_Y       = 26;
-      const LOGO_TGT_W   = 150;
-      const LOGO_MAX_H   = 58;
-      let logoRenderedH  = 42;  // fallback estimate
-
-      try {
-        const logo = await loadImg('NEWLOGO.png');
-        let lw = LOGO_TGT_W;
-        let lh = lw * (logo.height / logo.width);
-        if (lh > LOGO_MAX_H) { lh = LOGO_MAX_H; lw = lh * (logo.width / logo.height); }
-        ctx.drawImage(logo, W/2 - lw/2, LOGO_Y, lw, lh);
-        logoRenderedH = lh;
-      } catch(e) {
-        // Text fallback
-        ctx.fillStyle = '#F2C388';
-        ctx.font      = '600 36px "Space Grotesk", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('shelvd', W/2, LOGO_Y + 38);
-        logoRenderedH = 40;
-      }
-
-      // Thin rule under logo — visually frames it as a card header
-      const LOGO_RULE_Y  = LOGO_Y + logoRenderedH + 14;
-      ctx.strokeStyle = '#2A2A2D';
-      ctx.lineWidth   = 1;
-      ctx.beginPath();
-      ctx.moveTo(60, LOGO_RULE_Y); ctx.lineTo(W - 60, LOGO_RULE_Y);
-      ctx.stroke();
-
-      // ── GEOMETRY — right panel determines badge alignment ───────────────────
-      // All vertical positions derive from CONTENT_TOP so the logo height is
-      // automatically absorbed.
-      const CONTENT_TOP = LOGO_RULE_Y + 18;   // ~110 for a ~50px-tall logo
-
-      const DIV_X    = 560;
-      const RX       = DIV_X + 50;            // 610 — right panel left edge
-      const BAR_W    = W - RX - 60;           // ~530px bar width
-      const BAR_H    = 10;
-      const LBL_GAP  = 22;                    // label baseline → bar top
-      const ROW_GAP  = 60;                    // bar bottom → next label baseline
-      const ROW_H    = LBL_GAP + BAR_H + ROW_GAP; // 92px per row
-
-      const HEADING_Y = CONTENT_TOP + 18;     // "SCORE BREAKDOWN" baseline
-      const FIRST_RY  = HEADING_Y + 44;       // first pillar label baseline
-
-      // Bar extents (computed, not drawn yet)
-      const bar0Top = FIRST_RY + LBL_GAP;
-      const bar3Bot = FIRST_RY + 3 * ROW_H + LBL_GAP + BAR_H;
-      const BAR_MID = Math.round((bar0Top + bar3Bot) / 2);
-      // BAR_MID is where the score number should visually sit
-
-      // ── VERTICAL DIVIDER ────────────────────────────────────────────────────
-      ctx.strokeStyle = '#2A2A2D';
-      ctx.lineWidth   = 1;
-      ctx.beginPath();
-      ctx.moveTo(DIV_X, CONTENT_TOP); ctx.lineTo(DIV_X, bar3Bot + 60);
-      ctx.stroke();
-
-      // ── LEFT PANEL — badge centered on BAR_MID ──────────────────────────────
-      const LCX  = 280;         // horizontal centre of left third
-      const LCY  = BAR_MID;     // badge centre synced to bar midpoint
-      const BW   = 200, BH = 200, BR = 40;
-      const bx   = LCX - BW/2;
-      const by   = LCY - BH/2;
-
-      // Tier name — above badge
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#F0EFEB';
-      ctx.font      = '600 20px "Space Grotesk", sans-serif';
-      ctx.fillText(r.tier, LCX, by - 42);
-
-      // Category — just above badge
-      ctx.fillStyle = '#8A897F';
-      ctx.font      = '400 13px "Inter", sans-serif';
-      ctx.fillText(cat.label, LCX, by - 20);
-
-      // Product name, below badge, shrunk to fit the left panel
-      if (r.product) {
-        let fs = 18;
-        ctx.fillStyle = '#F0EFEB';
-        do { ctx.font = `500 ${fs}px "Inter", sans-serif`; } while (ctx.measureText(r.product).width > 460 && --fs > 11);
-        ctx.fillText(r.product, LCX, by + BH + 40, 460);
-      }
-
-      // Badge fill
-      ctx.fillStyle = '#161618';
-      drawRoundRect(ctx, bx, by, BW, BH, BR); ctx.fill();
-
-      // Badge glow + coloured stroke
-      ctx.save();
-      ctx.shadowColor = r.scoreCol; ctx.shadowBlur = 32;
-      ctx.strokeStyle = r.scoreCol; ctx.lineWidth   = 2.5;
-      drawRoundRect(ctx, bx, by, BW, BH, BR); ctx.stroke();
-      ctx.restore();
-
-      // Score number (visual centre ≈ LCY)
-      ctx.fillStyle = r.scoreCol;
-      ctx.font      = 'bold 78px "Space Grotesk", sans-serif';
-      ctx.fillText(r.total, LCX, LCY + 26);
-
-      // /100
-      ctx.fillStyle = '#8A897F';
-      ctx.font      = '500 17px "Space Grotesk", sans-serif';
-      ctx.fillText('/100', LCX, LCY + 52);
-
-      ctx.textAlign = 'left';
-
-      // ── RIGHT PANEL — pillar bars ────────────────────────────────────────────
-      ctx.fillStyle = '#8A897F';
-      ctx.font      = '600 12px "Space Grotesk", sans-serif';
-      ctx.fillText('SCORE BREAKDOWN', RX, HEADING_Y);
-
-      const pillarData = [
-        { name:'Visual Quality', score: r.visual.score },
-        { name:'Copywriting',    score: r.copy.score   },
-        { name:'SEO',            score: r.seo.score    },
-        { name:'Technical',      score: r.tech.score   },
-      ];
-
-      let ry = FIRST_RY;
-      pillarData.forEach(p => {
-        // Label
-        ctx.fillStyle = '#F0EFEB';
-        ctx.font      = '500 18px "Inter", sans-serif';
-        ctx.fillText(p.name, RX, ry);
-
-        // Score (right-aligned, coloured)
-        const sLabel = `${p.score}/25`;
-        ctx.fillStyle = pillarHex(p.score);
-        ctx.font      = '600 17px "Space Grotesk", sans-serif';
-        const sw = ctx.measureText(sLabel).width;
-        ctx.fillText(sLabel, RX + BAR_W - sw, ry);
-
-        ry += LBL_GAP;
-
-        // Track
-        ctx.fillStyle = '#1E1E21';
-        drawRoundRect(ctx, RX, ry, BAR_W, BAR_H, 5); ctx.fill();
-
-        // Fill
-        const fw = (p.score / 25) * BAR_W;
-        ctx.fillStyle = pillarHex(p.score);
-        drawRoundRect(ctx, RX, ry, Math.max(fw, 6), BAR_H, 5); ctx.fill();
-
-        ry += BAR_H + ROW_GAP;
-      });
-
-      // ── FOOTER ───────────────────────────────────────────────────────────────
-      const FY = H - 30;
-      ctx.strokeStyle = '#2A2A2D'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(60, FY - 22); ctx.lineTo(W - 60, FY - 22); ctx.stroke();
-
-      ctx.fillStyle = '#F2C388';
-      ctx.font      = '400 14px "Inter", sans-serif';
-      ctx.fillText('shelvd-score.vercel.app', 60, FY);
-
-      ctx.font      = '600 14px "Inter", sans-serif';
-      const ctaTxt  = 'Get your score →';
-      const ctaW    = ctx.measureText(ctaTxt).width;
-      ctx.fillText(ctaTxt, W - 60 - ctaW, FY);
-
-      // ── Download ─────────────────────────────────────────────────────────────
-      canvas.toBlob(blob => {
-        const url = URL.createObjectURL(blob);
-        const a   = document.createElement('a');
-        a.href     = url;
-        a.download = `shelvd-score-${r.total}.png`;
-        a.click();
-        URL.revokeObjectURL(url);
-      }, 'image/png');
-    }
-
-    /* ════════════════════════════════════════════════════════════════════════
-       PDF REPORT — 4-page jsPDF download
-    ════════════════════════════════════════════════════════════════════════ */
-    function downloadPDF() {
-      const r = lastResults;
-      if (!r) return;
-
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ unit:'pt', format:'a4' });
-      const W = doc.internal.pageSize.getWidth();   // 595.28
-      const H = doc.internal.pageSize.getHeight();  // 841.89
-
-      // Normalise special punctuation then strip remaining non-ASCII for helvetica
-      function pl(str) {
-        return String(str)
-          .replace(/\u2014/g, ' - ')   // em dash
-          .replace(/\u2013/g, '-')     // en dash  (e.g. 150-250)
-          .replace(/\u2192/g, ' -> ')  // right arrow  (e.g. Seller Central -> Edit Listing)
-          .replace(/[\u2018\u2019]/g, "'")  // curly single quotes
-          .replace(/[\u201C\u201D]/g, '"')  // curly double quotes
-          .replace(/\u00D7/g, 'x')     // multiplication sign
-          .replace(/\u2026/g, '...')   // ellipsis
-          .replace(/[^\x20-\x7E]/g, '') // strip any remaining non-ASCII (emojis etc)
-          .trim();
-      }
-
-      // Color helpers (r,g,b 0-255)
-      const C = {
-        bg:      [12,  12,  14 ],
-        surface: [22,  22,  24 ],
-        border:  [42,  42,  45 ],
-        text:    [240, 239, 235],
-        muted:   [138, 137, 127],
-        peach:   [242, 195, 136],
-        green:   [74,  222, 128],
-        amber:   [251, 191, 36 ],
-        red:     [248, 113, 113],
-      };
-      function scoreColor(v, max) {
-        const p = (v/max)*100;
-        return p>=80 ? C.green : p>=50 ? C.amber : C.red;
-      }
-      function pillarColor(v) { return v>=20 ? C.green : v>=13 ? C.amber : C.red; }
-
-      function pageBg() {
-        doc.setFillColor(...C.bg);
-        doc.rect(0, 0, W, H, 'F');
-        doc.setDrawColor(60, 48, 34);   // peach-tint border at ~30%
-        doc.setLineWidth(1);
-        doc.rect(4, 4, W-8, H-8);
-      }
-
-      function pageFooter() {
-        doc.setTextColor(...C.muted);
-        doc.setFontSize(9);
-        doc.setFont('helvetica','normal');
-        doc.text('shelvd-score.vercel.app', W/2, H-24, { align:'center' });
-      }
-
-      function sectionRule(y) {
-        doc.setDrawColor(...C.border);
-        doc.setLineWidth(0.5);
-        doc.line(48, y, W-48, y);
-      }
-
-      // ── PAGE 1: COVER ────────────────────────────────────────────────────
-      pageBg();
-
-      // Wordmark
-      doc.setTextColor(...C.peach);
-      doc.setFontSize(30);
-      doc.setFont('helvetica','bold');
-      doc.text('SHELVD', W/2, 90, { align:'center' });
-
-      // Tagline
-      doc.setTextColor(...C.muted);
-      doc.setFontSize(11);
-      doc.setFont('helvetica','normal');
-      doc.text('Amazon Listing Quality Report', W/2, 112, { align:'center' });
-
-      // Score circle (large)
-      const sCol = scoreColor(r.total, 100);
-      doc.setTextColor(...sCol);
-      doc.setFontSize(110);
-      doc.setFont('helvetica','bold');
-      doc.text(String(r.total), W/2, 310, { align:'center' });
-
-      doc.setTextColor(...C.muted);
-      doc.setFontSize(16);
-      doc.setFont('helvetica','normal');
-      doc.text('/ 100', W/2, 340, { align:'center' });
-
-      // Tier
-      doc.setTextColor(...C.text);
-      doc.setFontSize(30);
-      doc.setFont('helvetica','bold');
-      doc.text(pl(r.tier), W/2, 402, { align:'center' });
-
-      // Category
-      doc.setTextColor(...C.muted);
-      doc.setFontSize(13);
-      doc.setFont('helvetica','normal');
-      doc.text(r.cat.label, W/2, 428, { align:'center' });
-      if (r.product) { doc.setTextColor(...C.text); doc.text(pl(r.product), W/2, 456, { align:'center', maxWidth: 460 }); }
-
-      // Date
-      doc.setTextColor(...C.muted);
-      doc.setFontSize(11);
-      doc.text(
-        `Generated ${new Date().toLocaleDateString('en-GB',{month:'long',day:'numeric',year:'numeric'})}`,
-        W/2, 500, { align:'center' }
-      );
-
-      // Tier sub copy
-      doc.setFontSize(11);
-      const subLines = doc.splitTextToSize(pl(r.tierSub), 380);
-      doc.text(subLines, W/2, 530, { align:'center' });
-
-      pageFooter();
-
-      // ── PAGE 2: PILLAR BREAKDOWN ─────────────────────────────────────────
-      doc.addPage();
-      pageBg();
-
-      doc.setTextColor(...C.peach);
-      doc.setFontSize(22);
-      doc.setFont('helvetica','bold');
-      doc.text('Score Breakdown', 48, 70);
-      sectionRule(82);
-
-      const pillarInfo = [
-        { name:'Visual Quality', score:r.visual.score, desc:'Evaluates image count, lifestyle photography, infographic images, A+ content, and product video. Visual quality is the first filter buyers use.' },
-        { name:'Copywriting',    score:r.copy.score,   desc:'Measures title length, bullet point quality and count, Brand Story copy, and product description. Copy is what converts browsers into buyers.' },
-        { name:'SEO',            score:r.seo.score,    desc:'Checks brand and keyword placement in the title, keyword density in bullets, backend search terms, and category attribute completeness.' },
-        { name:'Technical',      score:r.tech.score,   desc:'Reviews white background compliance, image resolution (1000px+ for zoom), A+ content implementation, Brand Story module, variations, and review count.' },
-      ];
-
-      let py = 108;
-      pillarInfo.forEach(p => {
-        const pc = pillarColor(p.score);
-
-        // Name + score
-        doc.setTextColor(...pc);
-        doc.setFontSize(15);
-        doc.setFont('helvetica','bold');
-        doc.text(p.name, 48, py);
-        doc.text(`${p.score}/25`, W-48, py, { align:'right' });
-
-        // Drawn progress bar — background track then coloured fill
-        const barY  = py + 6;
-        const barTW = W - 96;           // total track width
-        const fillW = Math.max((p.score / 25) * barTW, 4);
-        doc.setFillColor(...C.border);
-        doc.roundedRect(48, barY, barTW, 8, 2, 2, 'F');
-        doc.setFillColor(...pc);
-        doc.roundedRect(48, barY, fillW, 8, 2, 2, 'F');
-
-        // Description
-        doc.setTextColor(170,168,160);
-        doc.setFontSize(11);
-        doc.setFont('helvetica','normal');
-        const dLines = doc.splitTextToSize(p.desc, W-96);
-        doc.text(dLines, 48, barY + 20);
-
-        py += 20 + dLines.length*13 + 38;
-        if (py < H-80) sectionRule(py-26);
-      });
-
-      pageFooter();
-
-      // ── PAGE 3: RECOMMENDATIONS ──────────────────────────────────────────
-      doc.addPage();
-      pageBg();
-
-      doc.setTextColor(...C.peach);
-      doc.setFontSize(22);
-      doc.setFont('helvetica','bold');
-      doc.text('Your Recommendations', 48, 70);
-      sectionRule(82);
-
-      const recs = buildRecs(answers);
-      let ry = 102;
-
-      if (recs.length === 0) {
-        doc.setTextColor(...C.muted);
-        doc.setFontSize(13);
-        doc.setFont('helvetica','italic');
-        doc.text('Nothing obvious to fix -- your listing is in great shape.', 48, ry);
-      } else {
-        recs.forEach(rec => {
-          // New page if needed
-          if (ry > H-130) {
-            doc.addPage(); pageBg();
-            doc.setTextColor(...C.peach);
-            doc.setFontSize(16);
-            doc.setFont('helvetica','bold');
-            doc.text('Recommendations (cont.)', 48, 52);
-            sectionRule(64);
-            ry = 84;
-          }
-
-          // Issue heading
-          doc.setTextColor(...C.text);
-          doc.setFontSize(13);
-          doc.setFont('helvetica','bold');
-          doc.text(pl(rec.issue), 48, ry);
-          ry += 15;
-
-          // Action
-          doc.setTextColor(185,183,175);
-          doc.setFontSize(11);
-          doc.setFont('helvetica','normal');
-          const aLines = doc.splitTextToSize(pl(rec.action), W-108);
-          doc.text(aLines, 60, ry);
-          ry += aLines.length*13+6;
-
-          // Why
-          doc.setTextColor(...C.muted);
-          doc.setFontSize(10);
-          doc.setFont('helvetica','italic');
-          const wLines = doc.splitTextToSize(`Why: ${pl(rec.why)}`, W-108);
-          doc.text(wLines, 60, ry);
-          ry += wLines.length*12+16;
-        });
-      }
-
-      pageFooter();
-
-      // ── PAGE 4: WINS + NEXT STEPS ────────────────────────────────────────
-      doc.addPage();
-      pageBg();
-
-      doc.setTextColor(...C.peach);
-      doc.setFontSize(22);
-      doc.setFont('helvetica','bold');
-      doc.text('Your Biggest Wins', 48, 70);
-      sectionRule(82);
-
-      const wins = buildWins(answers);
-      let wy = 102;
-      if (wins.length === 0) {
-        doc.setTextColor(...C.muted);
-        doc.setFontSize(12);
-        doc.setFont('helvetica','italic');
-        doc.text('Keep building -- wins are coming.', 48, wy);
-        wy += 28;
-      } else {
-        wins.forEach(w => {
-          doc.setTextColor(...C.text);
-          doc.setFontSize(12);
-          doc.setFont('helvetica','normal');
-          const wl = doc.splitTextToSize(pl(w), W-96);
-          doc.text(wl, 48, wy);
-          wy += wl.length*14+8;
-        });
-      }
-
-      wy += 20;
-      doc.setTextColor(...C.peach);
-      doc.setFontSize(18);
-      doc.setFont('helvetica','bold');
-      doc.text('Next Steps', 48, wy);
-      wy += 12;
-      sectionRule(wy);
-      wy += 18;
-
-      const steps = [
-        'Fix the quick wins first -- items where you scored 0.',
-        'Focus on Visual Quality and Copywriting -- these have the highest conversion impact.',
-        'Re-score your listing after making changes at shelvd-score.vercel.app',
-        'Share your score card on social media to show buyers you take your listing seriously.',
-      ];
-      steps.forEach((s, i) => {
-        doc.setTextColor(...C.text);
-        doc.setFontSize(12);
-        doc.setFont('helvetica','normal');
-        const sl = doc.splitTextToSize(`${i+1}. ${s}`, W-108);
-        doc.text(sl, 48, wy);
-        wy += sl.length*14+10;
-      });
-
-      pageFooter();
-
-      doc.save(`shelvd-report-${r.total}.pdf`);
-    }
-
-    /* ════════════════════════════════════════════════════════════════════════
-       RESET
-    ════════════════════════════════════════════════════════════════════════ */
-    function resetForm() {
-      for (const k in answers) delete answers[k];
-      lastScore = null; lastResults = null;
-      currentStep = 0;
-
-      // Clear inputs
-      ['imageCount','bulletCount'].forEach(id => {
-        const el = document.getElementById(id); if (el) el.value = '';
-      });
-      ['category','titleLength','bulletLength','reviewCount','productName'].forEach(id => {
-        const el = document.getElementById(id); if (el) el.value = '';
-      });
-      const slider = document.getElementById('keywordBullets');
-      if (slider) { slider.value = 3; document.getElementById('kbVal').textContent = '3'; }
-      document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('selected'));
-
-      // Reset progress
-      for (let i = 0; i < 5; i++) {
-        const p = document.getElementById(`prog-${i}`);
-        p.classList.remove('active','completed');
-        p.querySelector('.step-dot').textContent = i + 1;
-      }
-      document.getElementById('prog-0').classList.add('active');
-
-      // Reset steps
-      document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
-      document.getElementById('step-0').classList.add('active');
-
-      // Clear errors
-      document.querySelectorAll('.step-error').forEach(e => e.classList.remove('visible'));
-
-      // Reset result sections
-      paidAccess = false;
-      document.querySelectorAll('.reveal-section').forEach(s => s.classList.remove('shown'));
-      document.querySelectorAll('.pillar-row').forEach(r => r.classList.remove('shown'));
-      ['pillar-visual-bar','pillar-copy-bar','pillar-seo-bar','pillar-tech-bar'].forEach(id => {
-        const b = document.getElementById(id); if (b) b.style.width = '0%';
-      });
-      document.getElementById('fullResults').style.display  = 'none';
-      document.getElementById('freeOnlyNotice').style.display = 'none';
-      // Restore pay gate + email capture
-      ['sectionPayGate'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) { el.style.display = ''; el.style.opacity = ''; el.style.transition = ''; }
-      });
-      document.getElementById('sectionShelfBadge').classList.add('hidden');
-      document.getElementById('copyFeedback').classList.remove('visible');
-
-      // Show form
-      document.getElementById('resultsWrap').classList.remove('visible');
-      document.getElementById('formWrap').classList.remove('hidden');
-      document.getElementById('progressWrap').classList.remove('hidden');
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  </script>
+  <div id="results" hidden tabindex="-1">
+    <div class="panel">
+      <div class="p-top"><span id="rName"></span><span id="rCat"></span></div>
+      <div class="shelf"><div class="big" id="scoreNumber"></div><div class="blocks" id="blocks" aria-hidden="true"></div></div>
+      <div class="under"><p id="rTier"></p><div class="labels" id="labels"></div></div>
+    </div>
+    <div class="acts" id="acts">
+      <button type="button" class="btn solid" id="card">Download score card</button>
+      <button type="button" class="btn fillb" id="pdf">Download report</button>
+      <button type="button" class="btn fillb" id="share">Copy result</button>
+      <button type="button" class="btn quiet" id="again">Score another</button>
+      <span id="said" role="status"></span>
+    </div>
+    <div class="gate" id="gate" hidden><p>Get the full list of fixes, the score card and a PDF report for $4.99.</p><a class="btn solid" id="pay" href="#">Get the full report</a></div>
+    <section class="r-sec" id="secFix"><div><h2 class="r-head">What to fix</h2><p id="fixIntro"></p></div><ul id="fixes"></ul></section>
+    <section class="r-sec" id="secWin"><div><h2 class="r-head">What’s working</h2></div><ul id="wins"></ul></section>
+  </div>
+</main>
+<footer><div class="wrap">Shelvd is independent and not affiliated with Amazon.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js" defer></script>
+<script>
+// Paste a real Stripe payment link here to switch the paywall on.
+// While it is empty the full report is free. Stripe should send buyers back to /?paid=1
+const STRIPE_LINK = '';
+const SITE = 'shelvd-score.vercel.app';
+
+const $ = id => document.getElementById(id);
+const FIELDS = [
+  ['category'],
+  ['imageCount','lifestyle','infographic','video','aplusVisual'],
+  ['titleLength','bulletCount','bulletLength','description','brandStoryCopy'],
+  ['brandInTitle','keywordInTitle','keywordBullets','backendTerms','categoryAttrs'],
+  ['whiteBg','imageRes','variations','reviewCount'],
+];
+const NUMBERS = ['imageCount','bulletCount'];
+let answers = {}, step = 0, paid = false, last = null;
+
+/* Scoring: four pillars, 25 points each */
+const yes = (v, p) => v === 'yes' ? p : 0;
+const some = (v, p) => v === 'yes' ? p : v === 'unsure' ? 2 : 0;
+function score(a) {
+  const pts = {
+    imageCount: a.imageCount >= 7 ? 8 : a.imageCount >= 4 ? 5 : a.imageCount >= 1 ? 2 : 0,
+    lifestyle: yes(a.lifestyle, 4), infographic: yes(a.infographic, 4), aplusVisual: yes(a.aplusVisual, 5), video: yes(a.video, 4),
+    titleLength: { under40: 3, '40to75': 5, '76to150': 2, over150: 0 }[a.titleLength],
+    bulletCount: a.bulletCount >= 5 ? 6 : a.bulletCount === 4 ? 4 : a.bulletCount >= 1 ? 2 : 0,
+    bulletLength: { short: 2, medium: 5, long: 3 }[a.bulletLength],
+    brandStoryCopy: yes(a.brandStoryCopy, 4), description: yes(a.description, 5),
+    brandInTitle: yes(a.brandInTitle, 5), keywordInTitle: yes(a.keywordInTitle, 5), keywordBullets: +a.keywordBullets,
+    backendTerms: some(a.backendTerms, 5), categoryAttrs: some(a.categoryAttrs, 5),
+    whiteBg: yes(a.whiteBg, 5), imageRes: yes(a.imageRes, 5),
+    aplusTech: yes(a.aplusVisual, 5), brandStoryTech: yes(a.brandStoryCopy, 5),
+    variations: a.variations === 'no' ? 0 : 3,
+    reviewCount: { '0to10': 0, '11to100': 1, '101to1000': 2, '1000plus': 2 }[a.reviewCount],
+  };
+  const sum = (...k) => k.reduce((n, x) => n + pts[x], 0);
+  const pillars = [
+    ['Images', sum('imageCount','lifestyle','infographic','aplusVisual','video')],
+    ['Copy', sum('titleLength','bulletCount','bulletLength','brandStoryCopy','description')],
+    ['Search', sum('brandInTitle','keywordInTitle','keywordBullets','backendTerms','categoryAttrs')],
+    ['Compliance', sum('whiteBg','imageRes','aplusTech','brandStoryTech','variations','reviewCount')],
+  ];
+  return { pts, pillars, total: pillars.reduce((n, p) => n + p[1], 0) };
+}
+
+/* Fixes, each with the points it would add, biggest first */
+function fixes(a, p) {
+  const f = [], add = (n, title, text) => f.push({ n, title, text });
+  if (a.imageCount < 7) add(8 - p.imageCount, a.imageCount < 4 ? 'Add more images' : 'Fill the rest of the gallery', 'Aim for at least seven. Cover the product on white, two shots in use, two that explain features, one for scale and one of what’s in the box.');
+  if (a.lifestyle === 'no') add(4, 'Show it being used', 'Put the product in a real setting so buyers can judge its size and picture owning it.');
+  if (a.infographic === 'no') add(4, 'Explain the features in the images', 'Use short text on the image for key features, dimensions or materials. Keep it readable on a phone.');
+  if (a.aplusVisual === 'no') add(10, 'Add A+ Content', 'A banner, feature close-ups and a comparison of your own range. It’s free once the brand is in Brand Registry.');
+  if (a.video === 'no') add(4, 'Add a short video', 'Thirty seconds of the product in use is enough. It shows scale and movement that stills can’t.');
+  if (a.titleLength === 'under40') add(2, 'Use more of the title', 'You have up to 75 characters. Include the brand, the main search term, and the detail that sets it apart, such as size or quantity.');
+  if (a.titleLength === '76to150' || a.titleLength === 'over150') add(5 - p.titleLength, 'Shorten the title to 75 characters', 'Amazon has limited titles to 75 characters since 27 July 2026, outside media, and may rewrite longer ones. Move the extra detail to Item Highlights.');
+  if (a.bulletCount < 5) add(6 - p.bulletCount, 'Use all five bullet points', 'Start each with a short header and a colon, then explain it in plain sentence case.');
+  if (a.bulletLength === 'short') add(3, 'Say more in each bullet', 'Aim for 100 to 250 characters. Give the benefit, then the feature behind it.');
+  if (a.bulletLength === 'long') add(2, 'Trim the bullets', 'Keep each one to 100 to 250 characters so it can be scanned.');
+  if (a.brandStoryCopy === 'no') add(9, 'Add a Brand Story', 'A free banner that says who makes the product and links to the rest of the range. Needs Brand Registry.');
+  if (a.description === 'no') add(5, 'Write a product description', 'Fill the field in even if A+ Content sits on top of it.');
+  if (a.brandInTitle === 'no') add(5, 'Put the brand name in the title', 'Place it at the start, so people who already know the brand can find it.');
+  if (a.keywordInTitle === 'no') add(5, 'Put the main search term in the title', 'Use the words a buyer would type, close to the start.');
+  if (+a.keywordBullets <= 3) add(5 - a.keywordBullets, 'Work search terms into the bullets', 'Use the words buyers use, where they fit naturally. Write for people first.');
+  if (a.backendTerms === 'no') add(5, 'Fill in the backend search terms', 'Add synonyms and alternative names in Seller Central that aren’t already in the copy.');
+  if (a.backendTerms === 'unsure') add(3, 'Check the backend search terms', 'They can’t be seen on the public page. In Seller Central, make sure the field isn’t empty.');
+  if (a.categoryAttrs === 'no') add(5, 'Complete the category details', 'Size, material, colour and so on. Shoppers filter by these.');
+  if (a.categoryAttrs === 'unsure') add(3, 'Check the category details', 'Open the listing in Seller Central and look for empty fields such as size and material. Shoppers filter by these.');
+  if (a.whiteBg === 'no') add(5, 'Put the main image on pure white', 'Amazon requires it (RGB 255, 255, 255) and can hide listings that don’t comply.');
+  if (a.imageRes === 'no') add(5, 'Replace the small images', 'Shoppers can’t zoom in below 1000 pixels. Export at 1600 or more.');
+  if (a.variations === 'no') add(3, 'Link sizes and colours together', 'Set them up as variations so buyers can switch between them on one page.');
+  if (a.reviewCount === '0to10' || a.reviewCount === '11to100') add(2 - p.reviewCount, 'Build up reviews', 'Use the Request a Review button and Amazon Vine. Never offer anything in return for a review.');
+  return f.map((x, i) => [x, i]).sort((x, y) => y[0].n - x[0].n || x[1] - y[1]).map(x => x[0]);
+}
+function wins(a) {
+  return [
+    [a.imageCount >= 7, 'Seven or more images in the gallery'],
+    [a.lifestyle === 'yes', 'Shows the product being used'],
+    [a.infographic === 'yes', 'Images explain the features'],
+    [a.aplusVisual === 'yes', 'A+ Content is in place'],
+    [a.video === 'yes', 'Has a product video'],
+    [a.titleLength === '40to75', 'Title fits Amazon’s 75 character limit'],
+    [a.bulletCount >= 5, 'Uses all five bullet points'],
+    [a.bulletLength === 'medium', 'Bullets are a good length'],
+    [a.brandStoryCopy === 'yes', 'Has a Brand Story'],
+    [a.keywordInTitle === 'yes', 'Main search term is in the title'],
+    [a.backendTerms === 'yes', 'Backend search terms are filled in'],
+    [a.whiteBg === 'yes', 'Main image is on white'],
+    [a.imageRes === 'yes', 'Images are large enough to zoom'],
+    [a.reviewCount === '1000plus', 'Over 1,000 reviews'],
+  ].filter(x => x[0]).map(x => x[1]);
+}
+const tier = n => n >= 80 ? 'Shelf-worthy' : n >= 60 ? 'Good, with gaps' : n >= 40 ? 'Halfway there' : 'Needs work';
+const pointsText = n => `+${n} ${n === 1 ? 'point' : 'points'}`;
+
+/* Quiz */
+document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+  const g = b.parentNode;
+  g.querySelectorAll('.opt').forEach(o => o.setAttribute('aria-pressed', o === b));
+  answers[g.dataset.field] = b.dataset.value;
+  clearMiss(g.dataset.field);
+});
+document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
+  const el = $(b.dataset.for);
+  el.value = el.value === '' ? (b.dataset.step > 0 ? 1 : 0) : +el.value + +b.dataset.step;
+  readNumber(el.id);
+});
+NUMBERS.forEach(id => $(id).onchange = () => readNumber(id));
+function readNumber(id) {
+  const el = $(id), n = parseInt(el.value, 10);
+  if (isNaN(n)) { delete answers[id]; el.value = ''; return; }
+  answers[id] = el.value = Math.min(+el.max, Math.max(0, n));
+  answers[id] = +answers[id];
+  clearMiss(id);
+}
+function clearMiss(f) {
+  $('row-' + f).classList.remove('miss');
+  if (!document.querySelector('.step.on .miss')) $('error-' + step).hidden = true;
+}
+function show(n) {
+  step = n;
+  document.querySelectorAll('.step').forEach((s, i) => s.classList.toggle('on', i === n));
+  $('where').textContent = `${n + 1} of 5`;
+  $('line').firstChild.style.width = n * 20 + '%';
+  scrollTo(0, 0);
+  if (n) $('step-' + n).querySelector('h2').focus({ preventScroll: true });
+}
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => show(step - 1));
+document.querySelectorAll('[data-next]').forEach(b => b.onclick = () => {
+  NUMBERS.forEach(readNumber);
+  const gaps = FIELDS[step].filter(f => answers[f] === undefined);
+  FIELDS[step].forEach(f => $('row-' + f).classList.toggle('miss', gaps.includes(f)));
+  const e = $('error-' + step);
+  e.hidden = !gaps.length;
+  if (gaps.length) {
+    e.textContent = step === 0 ? 'Choose a category to continue.' : gaps.length === 1 ? 'One question still needs an answer.' : `${gaps.length} questions still need an answer.`;
+    $('row-' + gaps[0]).scrollIntoView({ block: 'center' });
+    return;
+  }
+  step < 4 ? show(step + 1) : finish();
+});
+
+/* Results */
+function finish() {
+  const s = score(answers), open = paid || !STRIPE_LINK;
+  last = { ...s, tier: tier(s.total), name: $('productName').value.trim(), cat: document.querySelector(`[data-field=category] [data-value=${answers.category}]`).textContent, fixes: fixes(answers, s.pts), wins: wins(answers) };
+  $('quiz').hidden = true; $('results').hidden = false;
+  $('where').textContent = ''; $('line').firstChild.style.width = '100%';
+  $('rName').textContent = last.name || 'Your listing';
+  $('rCat').textContent = last.cat;
+  $('scoreNumber').textContent = s.total;
+  $('scoreNumber').classList.toggle('three', s.total === 100);
+  $('scoreNumber').setAttribute('aria-label', `${s.total} out of 100`);
+  $('rTier').textContent = `${last.tier}. ${s.total} out of 100.`;
+  $('blocks').innerHTML = s.pillars.map(p => `<div><b>${p[1]}</b><i></i></div>`).join('');
+  $('labels').innerHTML = s.pillars.map(p => `<span aria-label="${p[0]}, ${p[1]} out of 25">${p[0]}</span>`).join('');
+  $('fixIntro').textContent = last.fixes.length ? 'Biggest gains first.' : '';
+  $('fixes').innerHTML = last.fixes.map(f => `<li class="fix"><h3>${f.title}</h3><span>${pointsText(f.n)}</span><p>${f.text}</p></li>`).join('') || '<li class="win">Nothing obvious to fix. This listing covers the basics well.</li>';
+  $('wins').innerHTML = last.wins.map(w => `<li class="win">${w}</li>`).join('');
+  $('secWin').hidden = !last.wins.length;
+  $('secFix').hidden = !open; $('gate').hidden = open;
+  ['card','pdf'].forEach(id => $(id).hidden = !open);
+  scrollTo(0, 0); $('results').focus({ preventScroll: true });
+  requestAnimationFrame(() => requestAnimationFrame(() => $('blocks').querySelectorAll('i').forEach((b, i) => {
+    b.style.height = `calc((100% - 44px) * ${s.pillars[i][1] / 25})`;
+  })));
+}
+$('again').onclick = () => {
+  answers = {}; last = null; paid = false;
+  document.querySelectorAll('input').forEach(i => i.value = '');
+  document.querySelectorAll('.opt').forEach(o => o.setAttribute('aria-pressed', false));
+  document.querySelectorAll('.miss').forEach(m => m.classList.remove('miss'));
+  document.querySelectorAll('.err').forEach(m => m.hidden = true);
+  $('said').textContent = '';
+  $('results').hidden = true; $('quiz').hidden = false; show(0);
+};
+function say(t) { $('said').textContent = t; clearTimeout(say.t); say.t = setTimeout(() => $('said').textContent = '', 3000); }
+$('share').onclick = () => {
+  const t = `${last.name || 'My Amazon listing'} scored ${last.total}/100 on Shelvd. https://${SITE}`;
+  navigator.clipboard.writeText(t).then(() => say('Copied'), () => prompt('Copy this:', t));
+};
+
+/* Score card and PDF share one drawing: a number and four blocks on a shelf */
+const HG = (w, s) => `${w} ${s}px Hanken, sans-serif`;
+function fit(c, t, w, size, wt) { do c.font = HG(wt, size); while (c.measureText(t).width > w && --size > 12); }
+async function drawShelf(c, x, w, y, numSize, blockH, labelSize) {
+  c.fillStyle = '#000'; c.textAlign = 'left';
+  c.font = `${last.total === 100 ? numSize * .7 : numSize}px Provicali`;
+  const m = c.measureText(last.total);
+  c.fillText(last.total, x + m.actualBoundingBoxLeft, y - m.actualBoundingBoxDescent + numSize * .018);
+  const bx = x + w * .54, gap = 14, bw = (w * .46 - gap * 3) / 4;
+  last.pillars.forEach(([n, v], i) => {
+    const h = blockH * v / 25, px = bx + i * (bw + gap);
+    c.fillRect(px, y - h, bw, h + 1);
+    c.font = HG(600, labelSize * 1.35); c.fillText(v, px, y - h - 12);
+    c.font = HG(500, labelSize); c.fillText(n, px, y + 10 + labelSize * 1.7);
+  });
+  c.fillRect(x, y, w, 10);
+}
+async function fonts() { await Promise.all([document.fonts.load('40px Provicali'), document.fonts.load('500 20px Hanken'), document.fonts.load('600 20px Hanken')]); }
+$('card').onclick = async () => {
+  await fonts();
+  const k = document.createElement('canvas'), W = 1200, H = 630; k.width = W * 2; k.height = H * 2;
+  const c = k.getContext('2d'); c.scale(2, 2);
+  c.fillStyle = '#F2C388'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#000'; c.font = '38px Provicali'; c.textAlign = 'right'; c.fillText('shelvd', W - 60, 84);
+  c.textAlign = 'left';
+  fit(c, last.name || 'Your listing', 760, 28, 600); c.fillText(last.name || 'Your listing', 60, 80);
+  c.font = HG(500, 20); c.fillText(last.cat, 60, 110);
+  await drawShelf(c, 60, W - 120, 500, 390, 270, 19);
+  c.font = HG(600, 22); c.fillText(`${last.tier}. ${last.total} out of 100.`, 60, 542);
+  c.font = HG(500, 18); c.fillText(SITE, 60, 590);
+  k.toBlob(b => save(b, `shelvd-score-${last.total}.png`));
+};
+function save(b, n) { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+$('pdf').onclick = async () => {
+  if (!window.jspdf) return say('Report couldn’t load. Refresh the page and try again.');
+  await fonts();
+  const doc = new jspdf.jsPDF({ unit: 'pt', format: 'a4' }), W = 595.28, H = 841.89, M = 48;
+  const clean = t => t.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[^\x20-\x7E]/g, '');
+  // Cover, drawn on canvas so it uses the real fonts
+  const k = document.createElement('canvas'), q = 2; k.width = 1190 * q; k.height = 1684 * q;
+  const c = k.getContext('2d'); c.scale(q, q);
+  c.fillStyle = '#F2C388'; c.fillRect(0, 0, 1190, 1684); c.fillStyle = '#000';
+  c.font = '54px Provicali'; c.fillText('shelvd', 96, 144);
+  fit(c, last.name || 'Your listing', 998, 60, 600); c.fillText(last.name || 'Your listing', 96, 340);
+  c.font = HG(500, 30); c.fillText(last.cat, 96, 392);
+  await drawShelf(c, 96, 998, 1290, 380, 430, 19);
+  c.font = HG(600, 30); c.fillText(`${last.tier}. ${last.total} out of 100.`, 96, 1390);
+  c.font = HG(500, 24); c.fillText(new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), 96, 1580);
+  c.textAlign = 'right'; c.fillText(SITE, 1094, 1580);
+  doc.addImage(k.toDataURL('image/jpeg', .92), 'JPEG', 0, 0, W, H);
+  let y;
+  const page = h => { doc.addPage(); doc.setTextColor(0); doc.setFont('helvetica', 'bold').setFontSize(28).text(h, M, 84); y = 124; };
+  page('What to fix');
+  if (!last.fixes.length) doc.setFont('helvetica', 'normal').setFontSize(12).text('Nothing obvious to fix. This listing covers the basics well.', M, y);
+  last.fixes.forEach(f => {
+    doc.setFont('helvetica', 'normal').setFontSize(11);
+    const lines = doc.splitTextToSize(clean(f.text), 400);
+    if (y + 34 + lines.length * 15 > H - 48) page('What to fix, continued');
+    doc.setDrawColor(222).setLineWidth(.75).line(M, y - 16, W - M, y - 16);
+    doc.setFont('helvetica', 'bold').setFontSize(13).setTextColor(0).text(clean(f.title), M, y + 4);
+    doc.setFont('helvetica', 'normal').setFontSize(11).setTextColor(90).text(pointsText(f.n), W - M, y + 4, { align: 'right' });
+    doc.setTextColor(60).text(lines, M, y + 22, { lineHeightFactor: 1.35 });
+    y += 34 + lines.length * 15 + 10;
+  });
+  if (last.wins.length) {
+    if (y + 70 + last.wins.length * 24 > H - 48) page("What's working");
+    else { y += 34; doc.setTextColor(0).setFont('helvetica', 'bold').setFontSize(28).text("What's working", M, y); y += 40; }
+    last.wins.forEach(w => { doc.setDrawColor(222).line(M, y - 16, W - M, y - 16); doc.setFont('helvetica', 'normal').setFontSize(12).setTextColor(30).text(clean(w), M, y); y += 24; });
+  }
+  doc.save(`shelvd-report-${last.total}.pdf`);
+};
+
+/* Payment, dormant until STRIPE_LINK is set */
+$('pay').onclick = () => { try { localStorage.setItem('shelvd_paid_answers', JSON.stringify({ answers, name: $('productName').value })); } catch (e) {} };
+if (STRIPE_LINK) $('pay').href = STRIPE_LINK;
+if (new URLSearchParams(location.search).get('paid') === '1') {
+  try {
+    const s = JSON.parse(localStorage.getItem('shelvd_paid_answers'));
+    if (s) { answers = s.answers; $('productName').value = s.name || ''; paid = true; finish(); }
+  } catch (e) {}
+}
+</script>
 </body>
 </html>
